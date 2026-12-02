@@ -48,6 +48,7 @@ The two are complementary, not competing.
 ## Running the first eval
 
 ```sh
+bun install                     # once after cloning; node_modules is not in Git
 python3 src/eval.py --list      # what would run (no API spend)
 bun run eval                    # the first PAID eval: 3 READY tasks x 2 arms
 ```
