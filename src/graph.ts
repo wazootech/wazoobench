@@ -1,6 +1,6 @@
 /**
  * Claim graph: serialize claims + trajectories as Turtle and import into an
- * embedded `@worlds/sqlite` store (bun:sqlite + FTS5 + sqlite-vec, zero
+ * embedded `@wazootech/worlds-sqlite` store (bun:sqlite + FTS5 + sqlite-vec, zero
  * network — the rules-clean configuration).
  *
  * Same shapes memorybench emits: schema:Conversation per trajectory,
@@ -12,8 +12,8 @@
 import { mkdir } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import { Database } from "bun:sqlite"
-import { createSqliteWorldsSdk, type SqliteWorldsSdk } from "@worlds/sqlite"
-import type { EmbeddingService } from "@worlds/sdk/search-index/embedding-service"
+import { createSqliteWorldsSdk, type SqliteWorldsSdk } from "@wazootech/worlds-sqlite"
+import type { EmbeddingService } from "@wazootech/worlds-sdk/search-index/embedding-service"
 import {
   PROV,
   RDF,
@@ -93,7 +93,7 @@ export function withEmbeddingBatches(service: EmbeddingService, batchSize = 256)
 }
 
 export async function loadTfjsUseEmbeddingService(modelDir: string): Promise<EmbeddingService> {
-  const mod = await import("@worlds/sdk/tfjs-use")
+  const mod = await import("@wazootech/worlds-sdk/tfjs-use")
   const service = new mod.UniversalSentenceEncoderEmbeddingService({
     modelUrl: join(modelDir, "model.json"),
     vocabUrl: join(modelDir, "vocab.json"),
