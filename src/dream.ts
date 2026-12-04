@@ -22,7 +22,7 @@
  */
 
 import { consolidateByEmbedding, type TextEmbedder } from "./embedding-consolidation"
-import type { SearchRequest, SearchResponse, SparqlRequest, SparqlResponse } from "@worlds/sdk"
+import type { SearchRequest, SearchResponse, SparqlRequest, SparqlResponse } from "@wazootech/worlds-sdk"
 import { SPARQL_PREFIXES, type Outcome } from "./ontology"
 import type { Claim, ClaimType, Extractor } from "./extraction"
 
