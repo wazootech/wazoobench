@@ -20,7 +20,7 @@ context. Iteration 3 tests two delivery fixes, selected per run:
   folder stays complete on disk for provenance.
 
 Family mapping (spec `family` -> MEMORY.md section) lives in
-`src/runner.py::FAMILY_TO_SECTION`; specs marked `unassigned` (the two
+`src/harness/memory-modes.ts` (`FAMILY_TO_SECTION`); specs marked `unassigned` (the two
 code-issue tasks in the READY set) map to the "Repo work conventions"
 section plus general rules. The presenter block is built by
 `inline_presenter_block()`; the pruned folder by `prune_memory_folder()`.
@@ -30,7 +30,7 @@ skill files kept) so arm comparisons are self-describing.
 ## One-command run (costs ~$0.30 of DeepSeek credits — only on Ethan's go)
 
     cd ~/workspace/wazoobench
-    python3 src/eval.py --memory-mode inline    # or --memory-mode family
+    bun run src/harness/eval.ts --memory-mode inline    # or --memory-mode family
 
 Compare against the iter2 folder-mode numbers already in
 docs/runs/2026-11-02-eval/. If both fixes still lose to the control, the
