@@ -2,13 +2,14 @@
   "name": "wazoobench",
   "private": true,
   "scripts": {
-    "eval": "python3 src/eval.py --memory /tmp/train-only-mem --model deepseek-v4-flash",
-    "eval:claude": "python3 src/eval.py --memory /tmp/train-only-mem --provider claude",
-    "eval:list": "python3 src/eval.py --list",
-    "baseline": "python3 src/naive_baseline.py",
+    "eval": "bun run src/harness/eval.ts --memory /tmp/train-only-mem --model deepseek-v4-flash",
+    "eval:claude": "bun run src/harness/eval.ts --memory /tmp/train-only-mem --provider claude",
+    "eval:list": "bun run src/harness/eval.ts --list",
+    "baseline": "bun run src/harness/naive-baseline.ts",
     "memory": "bun run src/memory-index.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@wazootech/sparql-engine": "^0.5.12",
     "@wazootech/worlds-sdk": "^0.11.6",
     "@wazootech/worlds-sqlite": "^0.8.5"
