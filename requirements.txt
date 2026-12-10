@@ -1,0 +1,2 @@
+# Only the claude provider needs this; the deepseek path is standard-library only.
+anthropic>=2.19,<3

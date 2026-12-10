@@ -1,12 +1,13 @@
-"""wazoobench runner: single-task evaluator for one DeepSeek agent run.
+"""wazoobench runner: single-task evaluator for one agent run (DeepSeek or Claude).
 
 Given a task spec, an arm ('memory' | 'control'), a model handle and a
 working directory, it:
 
-1. Pre-flights the DeepSeek account balance (aborts below $1.00 remaining).
+1. Runs the provider's pre-flight (DeepSeek: aborts below $1.00 remaining;
+   Claude: none, the token ceiling is the guard). See providers.py.
 2. Seeds the memory folder into the workdir (the deepseek_driver contract:
    MEMORY.md at the top of the folder, read into the system prompt).
-3. Runs the deepseek_driver agent loop IN-PROCESS (bash tool, completion
+3. Runs the agent loop IN-PROCESS (bash tool, completion
    marker, max-turns, plus a per-task token ceiling; a ceiling breach aborts
    the task with status='budget-aborted').
 4. Captures the final assistant message, every bash tool output, turn count,
@@ -27,7 +28,6 @@ import re
 import shutil
 import sys
 import time
-import urllib.request
 from pathlib import Path
 
 # The driver loop to reuse, verbatim.
@@ -36,40 +36,14 @@ from pathlib import Path
 import deepseek_driver as driver  # noqa: E402
 
 import verifiers  # noqa: E402
+from providers import PROVIDERS, Provider, ToolResult, make_provider  # noqa: E402
 
 DEFAULT_TOKEN_CEILING = 400_000
-MIN_BALANCE_USD = 1.00
-# DeepSeek accounts report balances in the currency they were topped up in.
-# The hard floor is USD; for CNY accounts we keep a conservative conversion
-# so the "$1.00" floor still protects the account (documented approximation,
-# not a market quote).
-CNY_PER_USD_FLOOR = 7.0
 DEFAULT_COMPLETION_MARKER = driver.DEFAULT_COMPLETION_MARKER
 
 
 class BudgetAbort(Exception):
     pass
-
-
-def balance_remaining_usd(api_key: str, api_base: str) -> tuple[float | None, str]:
-    """GET /user/balance; returns (remaining in USD-equivalent, detail)."""
-    request = urllib.request.Request(
-        f"{api_base.rstrip('/')}/user/balance",
-        headers={"Authorization": f"Bearer {api_key}"},
-    )
-    with urllib.request.urlopen(request, timeout=60) as response:
-        data = json.loads(response.read().decode())
-    infos = data.get("balance_infos") or []
-    detail = json.dumps(data)
-    if not infos:
-        return None, detail
-    total = sum(float(info.get("total_balance") or 0) for info in infos)
-    currencies = {info.get("currency", "?") for info in infos}
-    if currencies == {"CNY"}:
-        return total / CNY_PER_USD_FLOOR, f"remaining CNY {total} (>= / {CNY_PER_USD_FLOOR})"
-    if currencies == {"USD"} or len(currencies) == 1:
-        return total, f"remaining {total} {next(iter(currencies))}"
-    return None, detail
 
 
 def seed_memory(memory_source: Path | None, workdir: Path) -> bool:
@@ -253,9 +227,7 @@ def presenter_blocks(presenter_text: str, family_id: str) -> str:
 def run_agent(
     spec: dict,
     workdir: Path,
-    model: str,
-    api_key: str,
-    api_base: str,
+    provider: Provider,
     memory_dir: Path | None,
     max_turns: int = 30,
     token_ceiling: int = DEFAULT_TOKEN_CEILING,
@@ -264,7 +236,8 @@ def run_agent(
     memory_stats: dict | None = None,
     memory_source: Path | None = None,
 ) -> dict:
-    """The deepseek_driver loop, in-process, with a token ceiling."""
+    """The task-agent loop, in-process, with a token ceiling. The provider
+    owns the wire format and the transcript; this loop only sees Turns."""
     instruction = spec["prompt"]
     presenter = ""
     if memory_mode == "inline":
@@ -294,10 +267,7 @@ def run_agent(
     if memory_mode != "inline" and presenter:
         system_prompt += f"\n\n{presenter}"
 
-    messages = [
-        {"role": "system", "content": system_prompt},
-        {"role": "user", "content": instruction},
-    ]
+    provider.start(system_prompt, instruction)
     usage = {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0}
     bash_outputs: list[dict] = []
     memory_use: list[dict] = []  # evidence the agent USED the memory, not just read it
@@ -307,54 +277,35 @@ def run_agent(
     status = "completed"
 
     for _turn in range(1, max_turns + 1):
-        payload = {"model": model, "messages": messages, "tools": driver.TOOLS}
-        response = driver.chat(api_base, api_key, model, payload)
-        counts = response.get("usage") or {}
-        usage["input_tokens"] += int(counts.get("prompt_tokens") or 0)
-        usage["cached_input_tokens"] += int(
-            (counts.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
-        )
-        usage["output_tokens"] += int(counts.get("completion_tokens") or 0)
+        turn = provider.step()
+        for key in usage:
+            usage[key] += int(turn.usage.get(key) or 0)
         if usage["input_tokens"] + usage["output_tokens"] > token_ceiling:
             status = "budget-aborted"
             reason = "token-ceiling"
             break
 
-        choice = (response.get("choices") or [{}])[0]
-        message = choice.get("message") or {}
-        calls = driver.assistant_tool_calls(message)
-        if not calls:
-            final = message.get("content") or ""
+        if not turn.calls:
+            final = turn.text
             steps.append({"source": "agent", "message": final})
-            reason = "final-answer"
+            # refusal / max_tokens are recorded as such; a plain answer is final-answer
+            reason = turn.stop if turn.stop in ("refusal", "max_tokens") else "final-answer"
             break
         steps.append(
             {
                 "source": "agent",
-                "message": message.get("content") or "",
+                "message": turn.text,
                 "tool_calls": [
-                    {"tool_call_id": c["id"], "function_name": c["name"], "arguments": c["arguments"]}
-                    for c in calls
+                    {"tool_call_id": c.id, "function_name": c.name, "arguments": c.arguments}
+                    for c in turn.calls
                 ],
             }
         )
-        messages.append(
-            {
-                "role": "assistant",
-                "content": message.get("content") or "",
-                "tool_calls": [
-                    {
-                        "id": c["id"],
-                        "type": "function",
-                        "function": {"name": c["name"], "arguments": json.dumps(c["arguments"])},
-                    }
-                    for c in calls
-                ],
-            }
-        )
-        for call in calls:
-            command = str(call["arguments"].get("command") or "")
+        results: list[ToolResult] = []
+        for call in turn.calls:
+            command = str(call.arguments.get("command") or "")
             result = driver.run_bash(command, str(workdir))
+            results.append(ToolResult(call, result["exit_code"], result["output"]))
             bash_outputs.append(
                 {"command": command, "exit_code": result["exit_code"], "output": result["output"]}
             )
@@ -369,7 +320,7 @@ def run_agent(
                     "observation": {
                         "results": [
                             {
-                                "source_call_id": call["id"],
+                                "source_call_id": call.id,
                                 "content": result["output"],
                                 "extra": {
                                     "is_error": result["exit_code"] != 0,
@@ -378,13 +329,6 @@ def run_agent(
                             }
                         ]
                     },
-                }
-            )
-            messages.append(
-                {
-                    "role": "tool",
-                    "tool_call_id": call["id"],
-                    "content": f"exit_code={result['exit_code']}\n{result['output']}",
                 }
             )
             # The completion marker means the AGENT chose to finish — the
@@ -398,6 +342,7 @@ def run_agent(
                 final = result["output"]
                 reason = "completion-marker"
                 break
+        provider.add_tool_results(results)
         if reason == "completion-marker":
             break
 
@@ -414,7 +359,9 @@ def run_agent(
         "memory_stats": memory_stats or {},
         "memory_use_events": memory_use,
         "injection_chars": len(presenter) if memory_mode == "inline" else 0,
-        "transcript": messages,
+        "provider": provider.name,
+        "model": provider.model,
+        "transcript": provider.transcript,
     }
 
 
@@ -424,12 +371,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--arm", choices=["memory", "control"], required=True)
     parser.add_argument("--memory", default=None, help="memory folder (None for the control arm)")
     parser.add_argument("--workdir", required=True, help="working directory the agent operates in")
-    parser.add_argument("--model", default="deepseek-v4-flash")
+    parser.add_argument("--provider", choices=sorted(PROVIDERS), default="deepseek")
+    parser.add_argument("--model", default=None, help="model id (default: the provider's default)")
+    parser.add_argument(
+        "--effort", choices=["low", "medium", "high", "xhigh", "max"], default="high",
+        help="claude only: output_config.effort",
+    )
     parser.add_argument("--out", required=True, help="result JSON path")
     parser.add_argument("--max-turns", type=int, default=30)
     parser.add_argument("--token-ceiling", type=int, default=DEFAULT_TOKEN_CEILING)
-    parser.add_argument("--api-base", default=driver.DEFAULT_API_BASE)
-    parser.add_argument("--env", default="DEEPSEEK_API_KEY", help="env var holding the API key")
+    parser.add_argument("--api-base", default=None, help="API base URL (default: the provider's)")
+    parser.add_argument("--env", default=None, help="env var holding the API key (default: the provider's)")
     parser.add_argument(
         "--memory-mode",
         choices=["folder", "family", "inline"],
@@ -440,10 +392,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    api_key = os.environ.get(args.env)
-    if not api_key:
-        print(f"runner: {args.env} is required", file=sys.stderr)
+    provider_cls = PROVIDERS[args.provider]
+    key_env = args.env or provider_cls.key_env
+    api_key = os.environ.get(key_env)
+    if not api_key and provider_cls.key_required:
+        print(f"runner: {key_env} is required for --provider {args.provider}", file=sys.stderr)
         return 2
+    options = {"effort": args.effort} if args.provider == "claude" else {}
+    provider = make_provider(args.provider, args.model, api_key, args.api_base, **options)
     if args.arm == "memory" and not args.memory:
         print("runner: the memory arm requires --memory", file=sys.stderr)
         return 2
@@ -452,14 +408,14 @@ def main(argv: list[str] | None = None) -> int:
     workdir = Path(args.workdir).resolve()
     workdir.mkdir(parents=True, exist_ok=True)
 
-    # (a) pre-flight balance check.
+    # (a) pre-flight (DeepSeek: balance floor).
     try:
-        remaining, detail = balance_remaining_usd(api_key, args.api_base)
+        ok, detail = provider.preflight()
     except Exception as exc:  # noqa: BLE001 - never run on an unknown balance
-        print(f"runner: balance check failed ({exc}); aborting before any paid call", file=sys.stderr)
+        print(f"runner: pre-flight failed ({exc}); aborting before any paid call", file=sys.stderr)
         return 3
-    if remaining is None or remaining < MIN_BALANCE_USD:
-        print(f"runner: balance below the ${MIN_BALANCE_USD} floor ({detail}); aborting", file=sys.stderr)
+    if not ok:
+        print(f"runner: {detail}; aborting", file=sys.stderr)
         return 3
 
     # (b) seed memory by copying the folder into the workdir.
@@ -569,9 +525,7 @@ def main(argv: list[str] | None = None) -> int:
         run = run_agent(
             spec,
             workdir,
-            args.model,
-            api_key,
-            args.api_base,
+            provider,
             memory_dir,
             max_turns=args.max_turns,
             token_ceiling=token_ceiling,
@@ -621,7 +575,9 @@ def main(argv: list[str] | None = None) -> int:
         "stop_reason": run.get("stop_reason"),
         "final_message": run.get("final_message", ""),
         "bash_outputs": run.get("bash_outputs", []),
-        "model": args.model,
+        "provider": provider.name,
+        "model": provider.model,
+        "effort": args.effort if args.provider == "claude" else None,
         "completed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     out = Path(args.out)
@@ -629,6 +585,7 @@ def main(argv: list[str] | None = None) -> int:
     # Scrub secret material before persisting: bash_outputs can contain the
     # eval agent's own probe commands (env dumps). See eval.redact_secrets.
     from eval import redact_result  # fail-closed: no write without the scrubber
+    result = redact_result(result)
     out.write_text(json.dumps(result, indent=2))
     passed = sum(check["passed"] for check in checks)
     print(

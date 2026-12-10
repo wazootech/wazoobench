@@ -8,7 +8,7 @@ skipped (passed=False, gradedBy='container-required') — never faked.
 Usage (the one command that triggers the first PAID eval):
 
     bun run eval
-    # which is: python3 src/eval.py [--model deepseek-v4-flash] [--arms 2]
+    # which is: python3 src/eval.py [--provider deepseek|claude] [--model ...] [--arms 2]
 
 For a dry check of what would run, without any API spend:
 
@@ -42,7 +42,7 @@ WORKER = Path(__file__).resolve().parent / "runner.py"
 
 
 SECRET_ENV_NAMES = {
-    "DEEPSEEK_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY",
+    "DEEPSEEK_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN",
     "GH_TOKEN", "GITHUB_TOKEN", "WORLDS_PLATFORM_TOKEN", "WORLDS_TOKEN",
     "HUGGINGFACE_TOKEN", "MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET",
     "ANYONE_SANDBOX_TOKEN", "SKYDIVE_SANDBOX_TOKEN", "GT_API_KEY",
@@ -63,8 +63,8 @@ def redact_secrets(text: str) -> str:
         return text
     for name in SECRET_ENV_NAMES:
         text = text.replace(f"{name}=", f"{name}=[REDACTED]")
-    # Bearer tokens, sk- keys, and JWTs regardless of variable name
-    text = re.sub(r"sk-[A-Za-z0-9]{16,}", "sk-[REDACTED]", text)
+    # Bearer tokens, sk- keys (incl. hyphenated sk-ant-...), and JWTs regardless of variable name
+    text = re.sub(r"sk-[A-Za-z0-9_\-]{16,}", "sk-[REDACTED]", text)
     text = re.sub(r"Bearer\s+[A-Za-z0-9_\-.]{16,}", "Bearer [REDACTED]", text)
     text = re.sub(r"eyJ[A-Za-z0-9_\-]{20,}\.[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}",
                   "[REDACTED-JWT]", text)
@@ -132,8 +132,9 @@ def prep_workdir(spec: dict, workdir: Path) -> bool:
     return True
 
 
-def run_task(spec: dict, arm: str, memory: Path | None, workdir: Path, model: str, out: Path,
-             max_turns: int, token_ceiling: int, memory_mode: str = "folder") -> dict:
+def run_task(spec: dict, arm: str, memory: Path | None, workdir: Path, model: str | None, out: Path,
+             max_turns: int, token_ceiling: int, memory_mode: str = "folder",
+             provider: str = "deepseek", effort: str = "high") -> dict:
     # spec files are named <trajId>-<slug>.json
     matches = sorted(TASKS.glob(f"{spec['trajId']}-*.json"))
     spec_path = matches[0]
@@ -142,17 +143,20 @@ def run_task(spec: dict, arm: str, memory: Path | None, workdir: Path, model: st
         "--task", str(spec_path),
         "--arm", arm,
         "--workdir", str(workdir),
-        "--model", model,
+        "--provider", provider,
+        "--effort", effort,
         "--out", str(out),
         "--max-turns", str(max_turns),
         "--token-ceiling", str(token_ceiling),
     ]
+    if model:
+        cmd += ["--model", model]
     if memory is not None:
         cmd += ["--memory", str(memory)]
         if memory_mode != "folder":
             cmd += ["--memory-mode", memory_mode]
     env = dict(os.environ)
-    if not env.get("DEEPSEEK_API_KEY"):
+    if provider == "deepseek" and not env.get("DEEPSEEK_API_KEY"):
         # "sentinel" only works when the subprocess rides the Skydive egress
         # proxy (it stamps the real credential). The runner's balance check
         # hit api.deepseek.com directly and got a 401 with the sentinel, so
@@ -203,7 +207,8 @@ def markdown_report(results: list[dict], ready: list[tuple[str, str]], blocked: 
     lines = [
         "# wazoobench eval run",
         "",
-        f"Generated {datetime.now(timezone.utc).isoformat()} by src/eval.py (deepseek_driver in-process loop).",
+        f"Generated {datetime.now(timezone.utc).isoformat()} by src/eval.py "
+        "(in-process agent loop; each result records its provider and model).",
         "",
         "## Summary",
         "",
@@ -245,7 +250,10 @@ def markdown_report(results: list[dict], ready: list[tuple[str, str]], blocked: 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", default="deepseek-v4-flash")
+    parser.add_argument("--provider", choices=["deepseek", "claude"], default="deepseek")
+    parser.add_argument("--model", default=None, help="model id (default: the provider's default)")
+    parser.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"], default="high",
+                        help="claude only: output_config.effort")
     parser.add_argument("--arms", type=int, choices=[1, 2], default=2,
                         help="2 = memory + control (default); 1 = memory arm only")
     parser.add_argument("--tasks", default=None, help="glob of spec files (default: READY set)")
@@ -328,7 +336,8 @@ def main(argv: list[str] | None = None) -> int:
             result = run_task(spec, arm, memory if arm == "memory" else None,
                               workdir, args.model, result_path,
                               args.max_turns, args.token_ceiling,
-                              memory_mode=args.memory_mode)
+                              memory_mode=args.memory_mode,
+                              provider=args.provider, effort=args.effort)
             result = redact_result(result)
             if arm == "memory" and args.memory_mode != "folder":
                 result["arm"] = f"memory-{args.memory_mode}"
