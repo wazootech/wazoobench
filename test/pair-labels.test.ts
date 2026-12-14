@@ -106,6 +106,19 @@ describe("label server", () => {
     expect(saved).toHaveLength(0)
   })
 
+  test("a failed save returns 500 and leaves the label unchanged", async () => {
+    const labels: LabelFile = { version: 1, labels: {} }
+    const handler = createLabelHandler({
+      candidates, labels, labelsPath: "unused", html: "",
+      save: () => {
+        throw new Error("EPERM")
+      },
+    })
+    const res = await handler(postLabel({ id: "m1", label: "same", seconds: 1 }))
+    expect(res.status).toBe(500)
+    expect(labels.labels).toEqual({})
+  })
+
   test("serves the page and 404s anything else", async () => {
     const { handler } = setup()
     expect(await (await handler(new Request("http://localhost:4747/"))).text()).toBe("<p>page</p>")

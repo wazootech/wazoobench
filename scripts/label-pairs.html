@@ -215,7 +215,7 @@ async function answer(label, advance = true) {
     status(`Saved #${state.pairs.indexOf(p) + 1} as ${label}.`)
   } catch (err) {
     if (before) state.labels[p.id] = before; else delete state.labels[p.id]
-    show()
+    go(state.pairs.indexOf(p)) // back to the pair that failed, so the retry hits it
     status(`Not saved: ${err.message}. Answer again to retry.`, true)
   }
 }

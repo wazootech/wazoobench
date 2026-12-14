@@ -50,10 +50,19 @@ export function createLabelHandler(options: LabelerOptions): (req: Request) => P
       }
       const parsed = parseLabelPost(body, knownIds)
       if ("error" in parsed) return json(parsed, 400)
+      const before = labels.labels[parsed.id]
       if (parsed.entry) labels.labels[parsed.id] = parsed.entry
       else delete labels.labels[parsed.id]
-      save(labelsPath, labels)
-      return json({ ok: true, labeled: Object.keys(labels.labels).length, total: candidates.length })
+      try {
+        save(labelsPath, labels)
+      } catch (err) {
+        // Roll back so memory matches disk; the page rolls back too and asks for the answer again.
+        if (before) labels.labels[parsed.id] = before
+        else delete labels.labels[parsed.id]
+        return json({ error: `save failed: ${(err as Error).message}` }, 500)
+      }
+      const labeled = Object.keys(labels.labels).filter((id) => knownIds.has(id)).length
+      return json({ ok: true, labeled, total: candidates.length })
     }
     return new Response("not found", { status: 404 })
   }
