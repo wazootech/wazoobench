@@ -6,7 +6,9 @@
     "eval:claude": "bun run src/harness/eval.ts --memory /tmp/train-only-mem --provider claude",
     "eval:list": "bun run src/harness/eval.ts --list",
     "baseline": "bun run src/harness/naive-baseline.ts",
-    "memory": "bun run src/memory-index.ts"
+    "memory": "bun run src/memory-index.ts",
+    "pairs:mine": "bun run scripts/mine-merge-pairs.ts --claims ../wazoobench-data/claims.json",
+    "pairs:label": "bun run scripts/label-pairs.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",

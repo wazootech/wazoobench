@@ -3,3 +3,5 @@ __pycache__/
 workdir-t*-eval/
 docs/runs/
 .hello-world.json
+# Local-only data, e.g. merge pairs from the gated corpus (scripts/mine-merge-pairs.ts)
+.local/
