@@ -80,6 +80,9 @@ this one, and Ollama with `nomic-embed-text`):
 
 ```sh
 bun run pairs:mine      # 200 pairs -> .local/merge-pairs/candidates.json, 40 held out
+# More likely merges, no claim reused, environment facts included:
+bun run pairs:mine --bands top-up --env-facts --exclude .local/merge-pairs/candidates.json \
+  --seed 20261215 --out .local/merge-pairs/candidates-topup.json
 bun run pairs:label     # label at http://127.0.0.1:4747 (S same, D different, U unsure, ? keys)
 bun run scripts/label-pairs.ts --export .local/merge-pairs/pairs-v2.json
 ```

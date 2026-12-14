@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { type Band, type MiningItem, pairId, sampleCandidatePairs, seededRandom, shuffle } from "@/pair-mining"
+import { type Band, type MiningItem, norm, pairId, sampleCandidatePairs, seededRandom, shuffle } from "@/pair-mining"
 
 /** Items on a circle: the angle between two items sets their cosine, so bands are easy to aim at. */
 function circle(n: number, kind: MiningItem["kind"], spread: number) {
@@ -51,6 +51,14 @@ describe("pair mining", () => {
       { kind: "task-rule", text: "run  TESTS." },
     ]
     expect(sampleCandidatePairs(dup, [[1, 0], [1, 0]], { seed: 1, bands })).toHaveLength(0)
+  })
+
+  test("excluded texts never appear, so batches share no claim", () => {
+    const first = sampleCandidatePairs(items, vectors, { seed: 1, bands })
+    const exclude = new Set(first.flatMap((p) => [norm(p.a), norm(p.b)]))
+    const second = sampleCandidatePairs(items, vectors, { seed: 2, bands, exclude })
+    expect(second.length).toBeGreaterThan(0)
+    for (const p of second) expect(exclude.has(norm(p.a)) || exclude.has(norm(p.b))).toBe(false)
   })
 
   test("a band short of candidates returns what exists", () => {

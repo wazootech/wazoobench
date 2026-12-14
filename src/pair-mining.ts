@@ -7,10 +7,11 @@
  * label exists, and stratified by band.
  */
 import { createHash } from "node:crypto"
+import type { DreamItem } from "@/dream"
 import { cosine } from "@/embedding-consolidation"
 
 /** PairKind is the dream item kind both claims of a pair share. */
-export type PairKind = "task-rule" | "user-preference"
+export type PairKind = DreamItem["kind"]
 
 /** MiningItem is one dream item that can appear in a pair. */
 export interface MiningItem {
@@ -56,6 +57,18 @@ export const DEFAULT_BANDS: Band[] = [
   { name: "random", min: 0, max: 0, quota: 15, heldOut: 3, random: true },
 ]
 
+/**
+ * TOP_UP_BANDS draws up to 110 more pairs, 28 held out, weighted to cosine 0.85 and above, where
+ * every SAME pair of the first 200 sat; the high band keeps some near-miss negatives. Mined with
+ * `exclude` (and environment facts added), it lifts the share of merges so held-out recall rests
+ * on more than a handful of pairs. Bands short of pairs return what exists.
+ */
+export const TOP_UP_BANDS: Band[] = [
+  { name: "peak", min: 0.9, max: 1.01, quota: 60, heldOut: 15 },
+  { name: "top", min: 0.85, max: 0.9, quota: 35, heldOut: 9 },
+  { name: "high", min: 0.8, max: 0.85, quota: 15, heldOut: 4 },
+]
+
 /** seededRandom is mulberry32, a small seeded PRNG, so a seed always yields the same pairs. */
 export function seededRandom(seed: number): () => number {
   let s = seed >>> 0
@@ -78,7 +91,8 @@ export function shuffle<T>(xs: T[], rand: () => number): T[] {
   return out
 }
 
-const norm = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim()
+/** norm is the text form used for ids and for `exclude`. */
+export const norm = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim()
 
 /** pairId is a stable id from the two texts. It says nothing about band or split. */
 export function pairId(a: string, b: string): string {
@@ -108,13 +122,14 @@ function scoreAllPairs(items: MiningItem[], vectors: ArrayLike<number>[]): Score
 export function sampleCandidatePairs(
   items: MiningItem[],
   vectors: ArrayLike<number>[],
-  options: { seed: number; bands?: Band[] }
+  options: { seed: number; bands?: Band[]; exclude?: ReadonlySet<string> }
 ): CandidatePair[] {
   if (items.length !== vectors.length) throw new Error("items and vectors differ in length")
   const bands = options.bands ?? DEFAULT_BANDS
   const rand = seededRandom(options.seed)
   const scored = shuffle(scoreAllPairs(items, vectors), rand)
-  const used = new Set<number>()
+  // Items whose text is in `exclude` (e.g. an earlier batch) count as used from the start.
+  const used = new Set(items.flatMap((item, i) => (options.exclude?.has(norm(item.text)) ? [i] : [])))
   const out: CandidatePair[] = []
   for (const band of bands) {
     const inBand = band.random ? scored : scored.filter((s) => s.cos >= band.min && s.cos < band.max)
