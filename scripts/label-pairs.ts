@@ -2,7 +2,7 @@
 /**
  * Label merge-judge candidate pairs in the browser, from the keyboard.
  *
- *   bun run scripts/label-pairs.ts                       # serve http://127.0.0.1:4747
+ *   bun run scripts/label-pairs.ts                       # serve http://127.0.0.1:4747, or a free port
  *   bun run scripts/label-pairs.ts --export .local/merge-pairs/pairs-v2.json
  *
  * Serves on 127.0.0.1 only. Every answer is saved to --labels at once, so
@@ -39,7 +39,13 @@ if (values.export) {
 } else {
   const html = readFileSync(join(import.meta.dir, "label-pairs.html"), "utf-8")
   const handler = createLabelHandler({ candidates, labels, labelsPath: values.labels!, html })
-  const server = Bun.serve({ hostname: "127.0.0.1", port: Number(values.port), fetch: handler })
+  const serve = (port: number) => Bun.serve({ hostname: "127.0.0.1", port, fetch: handler })
+  let server: ReturnType<typeof serve>
+  try {
+    server = serve(Number(values.port))
+  } catch {
+    server = serve(0) // the port is taken: let the OS pick a free one, and print it below
+  }
   const done = Object.keys(labels.labels).length
   console.log(`Labeling ${candidates.length} pairs (${done} done) at http://127.0.0.1:${server.port}`)
   console.log(`Labels save to ${values.labels}. Ctrl+C to stop.`)
