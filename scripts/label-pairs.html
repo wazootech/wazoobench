@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label merge pairs</title>
+<style>
+  :root {
+    --bg: #f6f6f4; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e2e2dc;
+    --same: #1f7a4d; --diff: #b3412e; --unsure: #8a6d12; --mark: #fff0b3; --focus: #2b5fd9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161615; --panel: #1f1f1d; --ink: #ececea; --muted: #9a9a94; --line: #33332f;
+      --same: #4cc38a; --diff: #f07a64; --unsure: #e0bc4a; --mark: #4a3f12; --focus: #7aa2ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line);
+    padding: 8px 16px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  .bar { flex: 1 1 160px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: var(--same); transition: width .15s; }
+  .stats { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  main { max-width: 1100px; margin: 0 auto; padding: 12px 16px 32px; }
+  .rule { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .meta { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; color: var(--muted); font-size: 13px; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+  .chip.done-same { color: var(--same); border-color: var(--same); }
+  .chip.done-different { color: var(--diff); border-color: var(--diff); }
+  .chip.done-unsure { color: var(--unsure); border-color: var(--unsure); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 720px) { .pair { grid-template-columns: 1fr; } }
+  .claim { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px;
+    font-size: 17px; line-height: 1.5; min-height: 96px; overflow-wrap: anywhere; }
+  .claim .tag { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .claim mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
+  .hide-diff .claim mark { background: none; padding: 0; }
+  .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  button.big { flex: 1 1 140px; padding: 12px; font-weight: 600; font-size: 16px; }
+  button.same { color: var(--same); } button.different { color: var(--diff); } button.unsure { color: var(--unsure); }
+  button.on.same { background: var(--same); color: var(--panel); border-color: var(--same); }
+  button.on.different { background: var(--diff); color: var(--panel); border-color: var(--diff); }
+  button.on.unsure { background: var(--unsure); color: var(--panel); border-color: var(--unsure); }
+  kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px;
+    border-radius: 4px; padding: 0 4px; margin-left: 6px; opacity: .8; }
+  .nav { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+  .nav .spacer { flex: 1; }
+  #note { flex: 1 1 260px; font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--panel); color: var(--ink); }
+  #status { color: var(--muted); font-size: 13px; min-height: 20px; margin-top: 10px; }
+  #status.error { color: var(--diff); }
+  #help { display: none; margin-top: 16px; color: var(--muted); font-size: 13px; }
+  #help.open { display: block; }
+  #help table { border-collapse: collapse; } #help td { padding: 2px 12px 2px 0; }
+  #done { display: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  #done code { font: 13px ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Merge pairs</h1>
+  <div class="bar"><div id="bar"></div></div>
+  <span class="stats" id="stats">Loading…</span>
+</header>
+<main>
+  <p class="rule">SAME means one memory line could replace both without losing information.
+    Same topic but a different requirement is DIFFERENT. A failure and its fix for one contract is SAME.</p>
+  <section id="work">
+    <div class="meta"><span id="pos"></span><span class="chip" id="kind"></span><span class="chip" id="current"></span></div>
+    <div class="pair">
+      <div class="claim"><span class="tag">A</span><span id="a"></span></div>
+      <div class="claim"><span class="tag">B</span><span id="b"></span></div>
+    </div>
+    <div class="actions">
+      <button class="big same" data-label="same">Same<kbd>S</kbd></button>
+      <button class="big different" data-label="different">Different<kbd>D</kbd></button>
+      <button class="big unsure" data-label="unsure">Unsure<kbd>U</kbd></button>
+    </div>
+    <div class="nav">
+      <button id="prev">Back<kbd>Z</kbd></button>
+      <button id="next">Skip<kbd>→</kbd></button>
+      <input id="note" placeholder="Note, saved with the next answer (N to focus, Enter to save)" maxlength="500">
+      <span class="spacer"></span>
+      <button id="toggleHelp">Keys<kbd>?</kbd></button>
+    </div>
+    <div id="status" role="status"></div>
+  </section>
+  <section id="done">
+    <strong>Every pair has a label.</strong> Review any pair with Z or ←. To export:
+    <p><code>bun run scripts/label-pairs.ts --export .local/merge-pairs/pairs-v2.json</code></p>
+  </section>
+  <div id="help">
+    <table>
+      <tr><td><kbd>S</kbd></td><td>Same, then the next unlabeled pair</td></tr>
+      <tr><td><kbd>D</kbd></td><td>Different</td></tr>
+      <tr><td><kbd>U</kbd></td><td>Unsure. Left out of the export</td></tr>
+      <tr><td><kbd>Z</kbd> <kbd>←</kbd></td><td>Previous pair</td></tr>
+      <tr><td><kbd>→</kbd></td><td>Next pair, without answering</td></tr>
+      <tr><td><kbd>X</kbd></td><td>Clear this pair's answer</td></tr>
+      <tr><td><kbd>N</kbd></td><td>Write a note. Enter saves it with the current answer, or with the next one</td></tr>
+      <tr><td><kbd>H</kbd></td><td>Turn word highlighting on or off. Highlights mark words only one side has</td></tr>
+    </table>
+  </div>
+</main>
+<script>
+"use strict"
+const $ = (id) => document.getElementById(id)
+const state = { pairs: [], labels: {}, index: 0, shownAt: 0, hiddenAt: 0, hiddenMs: 0 }
+const STOP = new Set("a an the and or of to in on for with is are be by as at it its this that when if then from not no use uses using".split(" "))
+
+const core = (word) => word.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")
+const words = (text) => new Set(text.split(/\s+/).map(core).filter((w) => w && !STOP.has(w)))
+
+/** Render text into el, marking words the other side lacks. textContent only: claims are data. */
+function render(el, text, other) {
+  const theirs = words(other)
+  el.replaceChildren()
+  for (const chunk of text.split(/(\s+)/)) {
+    const w = core(chunk)
+    if (w && !STOP.has(w) && !theirs.has(w)) {
+      const mark = document.createElement("mark")
+      mark.textContent = chunk
+      el.append(mark)
+    } else el.append(document.createTextNode(chunk))
+  }
+}
+
+function counts() {
+  const c = { same: 0, different: 0, unsure: 0, secs: [] }
+  for (const e of Object.values(state.labels)) { c[e.label]++; c.secs.push(e.seconds) }
+  return c
+}
+
+function median(xs) {
+  if (!xs.length) return 0
+  const s = [...xs].sort((a, b) => a - b)
+  return s[Math.floor(s.length / 2)]
+}
+
+function show() {
+  const total = state.pairs.length
+  const c = counts()
+  const labeled = c.same + c.different + c.unsure
+  $("bar").style.width = `${(100 * labeled) / Math.max(total, 1)}%`
+  const med = median(c.secs)
+  const left = total - labeled
+  const eta = med ? ` · ~${Math.ceil((left * med) / 60)} min left` : ""
+  $("stats").textContent = `${labeled}/${total} · same ${c.same} · different ${c.different} · unsure ${c.unsure}` +
+    (med ? ` · ${med.toFixed(1)} s each` : "") + eta
+  $("done").style.display = left === 0 ? "block" : "none"
+  const p = state.pairs[state.index]
+  if (!p) return
+  $("pos").textContent = `#${state.index + 1}`
+  $("kind").textContent = p.kind === "task-rule" ? "Task rule" : "Preference"
+  render($("a"), p.a, p.b)
+  render($("b"), p.b, p.a)
+  const entry = state.labels[p.id]
+  const cur = $("current")
+  cur.textContent = entry ? `Saved: ${entry.label}${entry.note ? " + note" : ""}` : "Not labeled"
+  cur.className = "chip" + (entry ? ` done-${entry.label}` : "")
+  for (const btn of document.querySelectorAll("button[data-label]")) {
+    btn.classList.toggle("on", entry?.label === btn.dataset.label)
+  }
+  $("note").value = entry?.note ?? ""
+  state.shownAt = performance.now()
+  state.hiddenMs = 0
+}
+
+function go(index) {
+  state.index = Math.max(0, Math.min(state.pairs.length - 1, index))
+  show()
+}
+
+function nextUnlabeled(from) {
+  const n = state.pairs.length
+  for (let k = 1; k <= n; k++) {
+    const i = (from + k) % n
+    if (!state.labels[state.pairs[i].id]) return i
+  }
+  return Math.min(from + 1, n - 1)
+}
+
+function status(text, error = false) {
+  $("status").textContent = text
+  $("status").className = error ? "error" : ""
+}
+
+async function post(body) {
+  const res = await fetch("/api/label", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+  })
+  const out = await res.json().catch(() => ({ error: `HTTP ${res.status}` }))
+  if (!res.ok) throw new Error(out.error ?? `HTTP ${res.status}`)
+  return out
+}
+
+async function answer(label, advance = true) {
+  const p = state.pairs[state.index]
+  if (!p) return
+  const before = state.labels[p.id]
+  const seconds = before && !advance ? before.seconds
+    : Math.max(0, (performance.now() - state.shownAt - state.hiddenMs) / 1000)
+  const note = $("note").value.trim()
+  state.labels[p.id] = { label, seconds, note: note || undefined }
+  if (advance) go(nextUnlabeled(state.index)); else show()
+  status("Saving…")
+  try {
+    await post({ id: p.id, label, seconds, note: note || undefined })
+    status(`Saved #${state.pairs.indexOf(p) + 1} as ${label}.`)
+  } catch (err) {
+    if (before) state.labels[p.id] = before; else delete state.labels[p.id]
+    go(state.pairs.indexOf(p)) // back to the pair that failed, so the retry hits it
+    status(`Not saved: ${err.message}. Answer again to retry.`, true)
+  }
+}
+
+async function clear() {
+  const p = state.pairs[state.index]
+  const before = state.labels[p.id]
+  if (!before) return
+  delete state.labels[p.id]
+  show()
+  try {
+    await post({ id: p.id, label: null })
+    status(`Cleared #${state.index + 1}.`)
+  } catch (err) {
+    state.labels[p.id] = before
+    show()
+    status(`Not cleared: ${err.message}`, true)
+  }
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.target === $("note")) {
+    if (e.key === "Enter") {
+      e.preventDefault()
+      $("note").blur()
+      const entry = state.labels[state.pairs[state.index]?.id]
+      if (entry) answer(entry.label, false); else status("Note kept. It saves with your answer.")
+    } else if (e.key === "Escape") $("note").blur()
+    return
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return
+  const k = e.key.toLowerCase()
+  const actions = {
+    s: () => answer("same"), d: () => answer("different"), u: () => answer("unsure"),
+    z: () => go(state.index - 1), arrowleft: () => go(state.index - 1), backspace: () => go(state.index - 1),
+    arrowright: () => go(state.index + 1), x: () => clear(),
+    n: () => $("note").focus(), h: () => document.body.classList.toggle("hide-diff"),
+    "?": () => $("help").classList.toggle("open"),
+  }
+  if (actions[k]) { e.preventDefault(); actions[k]() }
+})
+
+for (const btn of document.querySelectorAll("button[data-label]")) {
+  btn.addEventListener("click", () => answer(btn.dataset.label))
+}
+$("prev").addEventListener("click", () => go(state.index - 1))
+$("next").addEventListener("click", () => go(state.index + 1))
+$("toggleHelp").addEventListener("click", () => $("help").classList.toggle("open"))
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) state.hiddenAt = performance.now()
+  else if (state.hiddenAt) state.hiddenMs += performance.now() - state.hiddenAt
+})
+
+fetch("/api/state").then((r) => r.json()).then((s) => {
+  state.pairs = s.pairs
+  state.labels = s.labels
+  const first = state.pairs.findIndex((p) => !state.labels[p.id])
+  go(first === -1 ? 0 : first)
+  status("S same · D different · U unsure · Z back · ? all keys")
+}).catch((err) => status(`Could not load pairs: ${err.message}`, true))
+</script>
+</body>
+</html>

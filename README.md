@@ -71,6 +71,27 @@ read into the system prompt), max 30 turns, and a 400k-token ceiling per task (b
 (`results.json` + `report.md`: pass@1 by arm, delta, by-family, by-tag,
 per-task turns/tokens).
 
+## Labeling merge pairs
+
+The merge judge's 40 hand-labeled pairs (`test/fixtures/merge-pairs/pairs.json`)
+are too few to split into practice and held-out sets. To build a larger set
+from the train-only claims (needs the private `wazoobench-data` checkout next to
+this one, and Ollama with `nomic-embed-text`):
+
+```sh
+bun run pairs:mine      # 200 pairs -> .local/merge-pairs/candidates.json, 40 held out
+# More likely merges, no claim reused, environment facts included:
+bun run pairs:mine --bands top-up --env-facts --exclude .local/merge-pairs/candidates.json \
+  --seed 20261215 --out .local/merge-pairs/candidates-topup.json
+bun run pairs:label     # label at http://127.0.0.1:4747 (S same, D different, U unsure, ? keys)
+bun run scripts/label-pairs.ts --export .local/merge-pairs/pairs-v2.json
+```
+
+The export has the fixture's shape, so `scripts/merge-judge.ts --pairs` reads
+it. The labeler shows only the two claims: never the cosine, band, split, or
+any model's answer, so none of them can sway a label. The claims come from a
+gated dataset, so everything stays under the gitignored `.local/`.
+
 ## Principles
 
 1. **Verifiers are born trivial** — file exists, JSON field equals value,
