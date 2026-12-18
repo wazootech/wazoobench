@@ -6,7 +6,7 @@
  *
  * Off by default; the dream phase only runs it when an embedder is supplied.
  */
-import { mergeEvidence, type Consolidatable } from "./dream"
+import { fuller, mergeEvidence, type Consolidatable } from "./dream"
 
 /** Minimal embedder seam, structurally compatible with the SDK's EmbeddingService. */
 export interface TextEmbedder {
@@ -33,7 +33,7 @@ export function cosine(a: ArrayLike<number>, b: ArrayLike<number>): number {
 
 /**
  * Greedy merge, same contract as consolidateSimilar: the first item above
- * `threshold` cosine against a kept item merges into it, the shorter phrasing
+ * `threshold` cosine against a kept item merges into it, the fuller phrasing
  * wins, provenance unions. Each kept item is compared by the vector of the
  * text it was first kept with, so merges cannot drift the representative.
  */
@@ -64,7 +64,7 @@ export async function consolidateByEmbedding<T extends Consolidatable>(
     }
     const twin = kept[best]
     merges.push({ kept: twin.text, absorbed: item.text, score: bestScore })
-    if (item.text.length < twin.text.length) {
+    if (fuller(twin, item) === item) {
       twin.key = item.key
       twin.text = item.text
     }

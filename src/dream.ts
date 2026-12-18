@@ -223,6 +223,17 @@ export function symbolAnchors(text: string): Set<string> {
   return new Set(cleaned)
 }
 
+/**
+ * fuller picks the phrasing a merge keeps: the one with more distinct content words, so a
+ * claim that adds a value or step to its twin is not dropped. Ties keep the shorter text.
+ */
+export function fuller<T extends { text: string }>(a: T, b: T): T {
+  const na = stemmedTokens(a.text).size
+  const nb = stemmedTokens(b.text).size
+  if (na !== nb) return na > nb ? a : b
+  return b.text.length < a.text.length ? b : a
+}
+
 export function consolidateSimilar<T extends Consolidatable>(items: T[], threshold = 0.75): T[] {
   const kept: T[] = []
   const keptTokens: Set<string>[] = []
@@ -253,9 +264,9 @@ export function consolidateSimilar<T extends Consolidatable>(items: T[], thresho
       continue
     }
     const twin = kept[twinIndex]
-    const shorter = item.text.length < twin.text.length ? item : twin
-    twin.key = shorter.key
-    twin.text = shorter.text
+    const keep = fuller(twin, item)
+    twin.key = keep.key
+    twin.text = keep.text
     keptTokens[twinIndex] = stemmedTokens(twin.text)
     twin.evidence = mergeEvidence(twin.evidence, item.evidence)
     twin.support = new Set(twin.evidence.map((e) => e.trajId)).size
