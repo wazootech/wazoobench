@@ -40,7 +40,7 @@ describe("near-duplicate consolidation", () => {
     expect(jaccardSimilarity(a, c)).toBeLessThan(0.75)
   })
 
-  test("consolidateSimilar merges near-duplicates and keeps the shortest phrasing", () => {
+  test("consolidateSimilar merges near-duplicates and keeps the fuller phrasing", () => {
     const items = [
       {
         key: "k-long",
@@ -68,9 +68,9 @@ describe("near-duplicate consolidation", () => {
     expect(merged).toHaveLength(2)
     const bidirectional = merged.find((i) => i.text.includes("bidirectional_flows"))
     expect(bidirectional).toBeDefined()
-    // Shortest phrasing survives, provenance from both members merges in.
-    expect(bidirectional?.text).toBe(items[1].text)
-    expect(bidirectional?.key).toBe("k-short")
+    // The fuller phrasing survives (it adds the reversed five-tuple rule); provenance from both merges in.
+    expect(bidirectional?.text).toBe(items[0].text)
+    expect(bidirectional?.key).toBe("k-long")
     expect(bidirectional?.support).toBe(2)
     const trajIds = new Set(bidirectional?.evidence.map((e) => e.trajId) ?? [])
     expect(trajIds.has("t1")).toBeTrue()

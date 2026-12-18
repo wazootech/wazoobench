@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { consolidateByEmbedding, cosine, type TextEmbedder } from "../src/embedding-consolidation"
 import { parseArgs } from "../src/memory-index"
+import { fuller } from "../src/dream"
 
 /** Fake embedder: each text maps to a fixed vector from the table. */
 const table = (vectors: Record<string, number[]>): TextEmbedder => ({
@@ -21,7 +22,13 @@ describe("embedding consolidation (wazoobench#10)", () => {
     expect(cosine([0, 0], [1, 0])).toBe(0)
   })
 
-  test("merges above threshold, keeps the shorter phrasing, unions provenance", async () => {
+  test("fuller keeps the shorter text when both carry the same content words", () => {
+    expect(fuller({ text: "Use UTC timestamps always." }, { text: "Use UTC timestamps, always!" }).text).toBe(
+      "Use UTC timestamps always."
+    )
+  })
+
+  test("merges above threshold, keeps the fuller phrasing, unions provenance", async () => {
     const long = "Gensim raises RuntimeError when given an empty sentence list."
     const short = "Guard empty input before Word2Vec."
     const other = "Use UTC timestamps."
@@ -32,8 +39,8 @@ describe("embedding consolidation (wazoobench#10)", () => {
       0.9
     )
     expect(items).toHaveLength(2)
-    expect(items[0].text).toBe(short)
-    expect(items[0].key).toBe("b")
+    expect(items[0].text).toBe(long)
+    expect(items[0].key).toBe("a")
     expect(items[0].support).toBe(2)
     expect(merges).toHaveLength(1)
     expect(merges[0].score).toBeGreaterThan(0.9)
