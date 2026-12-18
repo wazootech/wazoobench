@@ -22,6 +22,7 @@
  */
 
 import { consolidateByEmbedding, type TextEmbedder } from "./embedding-consolidation"
+import { consolidateByVerdicts } from "./judge-consolidation"
 import type { SearchRequest, SearchResponse, SparqlRequest, SparqlResponse } from "@wazootech/worlds-sdk"
 import { SPARQL_PREFIXES, type Outcome } from "./ontology"
 import type { Claim, ClaimType, Extractor } from "./extraction"
@@ -58,6 +59,8 @@ export interface DreamReport {
     unknown: number
     /** Merges made by the opt-in embedding pass; absent when it did not run. */
     embeddingMerges?: number
+    /** Merges made by the opt-in judge pass; absent when it did not run. */
+    judgeMerges?: number
   }
 }
 
@@ -137,7 +140,7 @@ function stem(token: string): string {
   return token
 }
 
-function stemmedTokens(text: string): Set<string> {
+export function stemmedTokens(text: string): Set<string> {
   return new Set(contentTokens(text).map(stem))
 }
 
@@ -654,6 +657,12 @@ export interface DreamOptions {
    * they are path/config facts where topical similarity is not sameness.
    */
   consolidation?: { embedder: TextEmbedder; threshold: number }
+  /**
+   * Opt-in judge consolidation, run after the lexical and embedding passes on all
+   * three kinds: merges pairs an external judge (e.g. magistrate) called SAME.
+   * Keys come from `pairKey`; pairs with no verdict stay separate.
+   */
+  judgeVerdicts?: Map<string, boolean>
 }
 
 export async function dream(
@@ -690,6 +699,15 @@ export async function dream(
     report.taskRules = rules.items
     report.userPreferences = prefs.items
     report.stats.embeddingMerges = rules.merges.length + prefs.merges.length
+  }
+  if (options.judgeVerdicts) {
+    let merges = 0
+    for (const kind of ["taskRules", "userPreferences", "environmentFacts"] as const) {
+      const out = consolidateByVerdicts(report[kind], options.judgeVerdicts)
+      report[kind] = out.items
+      merges += out.merges.length
+    }
+    report.stats.judgeMerges = merges
   }
 
   // Hybrid search sanity pass: each pattern kind must return at least one hit
