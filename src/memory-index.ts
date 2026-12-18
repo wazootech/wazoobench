@@ -32,7 +32,7 @@
  * performs a web search or touches any other host.
  */
 
-import { mkdir, writeFile } from "node:fs/promises"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { parseArgs as utilParseArgs } from "node:util"
 import { loadCorpus } from "./corpus"
@@ -40,6 +40,7 @@ import { extractClaimsForTrajectory } from "./extraction"
 import { importGraph } from "./graph"
 import { dream } from "./dream"
 import { loadEmbedder } from "./embedders"
+import { parseVerdicts } from "./judge-consolidation"
 import { exportMemory, type ExportOptions } from "./export"
 import {
   readDreamState,
@@ -64,6 +65,8 @@ export interface CliArgs {
   resumeFromClaims: boolean
   consolidationEmbedder?: string
   consolidationThreshold: number
+  /** JSON verdict map ({ [pairKey]: "same" | "different" }) for the opt-in judge pass. */
+  judgeVerdicts?: string
 }
 
 const USAGE = `usage: bun run src/index.ts <ingest|dream|export|all> --corpus <dir> --out <dir>`
@@ -98,6 +101,7 @@ export function parseArgs(argv: string[]): CliArgs {
         "model-dir": { type: "string" },
         "consolidation-embedder": { type: "string" },
         "consolidation-threshold": { type: "string", default: "0.85" },
+        "judge-verdicts": { type: "string" },
       },
     })
   } catch (error) {
@@ -115,7 +119,8 @@ export function parseArgs(argv: string[]): CliArgs {
     | "fallback-only"
     | "resume-from-claims"
     | "consolidation-embedder"
-    | "consolidation-threshold",
+    | "consolidation-threshold"
+    | "judge-verdicts",
     string | boolean | undefined
   >
   const [phase] = parsed.positionals
@@ -135,6 +140,7 @@ export function parseArgs(argv: string[]): CliArgs {
     consolidationEmbedder:
       values["consolidation-embedder"] === undefined ? undefined : String(values["consolidation-embedder"]),
     consolidationThreshold: Number(values["consolidation-threshold"]),
+    judgeVerdicts: values["judge-verdicts"] === undefined ? undefined : String(values["judge-verdicts"]),
   }
 }
 
@@ -201,7 +207,8 @@ async function runDream(args: CliArgs, state?: IngestState): Promise<void> {
   const consolidation = args.consolidationEmbedder
     ? { embedder: await loadEmbedder(args.consolidationEmbedder), threshold: args.consolidationThreshold }
     : undefined
-  const report = await dream(client, ingestState.claims, { consolidation })
+  const judgeVerdicts = args.judgeVerdicts ? parseVerdicts(await readFile(args.judgeVerdicts, "utf-8")) : undefined
+  const report = await dream(client, ingestState.claims, { consolidation, judgeVerdicts })
   const path = await writeDreamState(args.state, report)
   console.log(
     `dream: ${report.taskRules.length} task rules, ${report.userPreferences.length} user preferences, ${report.environmentFacts.length} environment facts -> ${path}`
