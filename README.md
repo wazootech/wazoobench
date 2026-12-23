@@ -38,12 +38,24 @@ The two are complementary, not competing.
 ## Status
 
 - [x] Name + repo
-- [x] Stratified split (train/held-out) from the v1.1 corpus lineage (`docs/data-split.json`, seed 20261101)
+- [x] Stratified split (train/held-out) from the v1.1 corpus lineage (`docs/data-split.json` in wazoobench-data, seed 20261101)
 - [x] Train-only memory regeneration (zero tokens; `/tmp/train-only-mem`, regenerable per the split doc)
 - [x] Held-out task shortlist with dependency tags; v2 curation: 19 tasks, 3 unverifiable FAILs replaced by t0188 + t0611
 - [x] Runner (agent loop + bash tool, seeded memory, both arms) — `src/harness/runner.ts`, provider-neutral loop in-process (`src/harness/providers/`: DeepSeek or Claude)
 - [x] Scorer (pass@1 delta, turn/token cost, per-tag breakdown) — `src/harness/eval.ts`
-- [x] Both-ways verifier checks on the swapped tasks (t0188, t0611) — `src/harness/naive-baseline.ts`, `docs/naive-baseline-report.json`
+- [x] Both-ways verifier checks on the swapped tasks (t0188, t0611) — `src/harness/naive-baseline.ts`, `docs/naive-baseline-report.json` in wazoobench-data
+
+## Private data
+
+The tasks, verifier assets, split, labeled pairs and eval findings come from the
+gated [FrontierMemory corpus](https://huggingface.co/datasets/letta-ai/frontier-memory-corpus),
+whose terms don't allow republishing it outside a gated repository. They live in
+the private `wazootech/wazoobench-data` repo. Check it out next to this one, or
+set `WAZOOBENCH_DATA` to its path. Without it the unit tests still run, but the
+evals don't.
+
+Never commit corpus text here: no task prompts, trajectory excerpts, extracted
+claims, recorded solutions or run transcripts.
 
 ## Running the first eval
 
@@ -73,7 +85,7 @@ per-task turns/tokens).
 
 ## Labeling merge pairs
 
-The merge judge's 40 hand-labeled pairs (`test/fixtures/merge-pairs/pairs.json`)
+The merge judge's 40 hand-labeled pairs (`test/fixtures/merge-pairs/pairs.json` in wazoobench-data)
 are too few to split into practice and held-out sets. To build a larger set
 from the train-only claims (needs the private `wazoobench-data` checkout next to
 this one, and Ollama with `nomic-embed-text`):

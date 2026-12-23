@@ -13,6 +13,7 @@
  * the pair it scores. `lexical+<embedder>` is what dream actually runs with
  * the opt-in pass: merge if either says merge.
  */
+import { dataPath } from "../src/data-dir"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
@@ -67,7 +68,7 @@ const fmt = (x: number) => x.toFixed(2)
 async function main() {
   const { values } = parseArgs({
     options: {
-      pairs: { type: "string", default: "test/fixtures/merge-pairs/pairs.json" },
+      pairs: { type: "string", default: dataPath("test", "fixtures", "merge-pairs", "pairs.json") },
       out: { type: "string" },
       embedder: { type: "string", multiple: true, default: [] },
     },

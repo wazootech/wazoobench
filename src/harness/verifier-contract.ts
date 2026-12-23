@@ -3,11 +3,12 @@
  */
 import { cpSync, existsSync, readdirSync, statSync } from "node:fs"
 import path from "node:path"
+import { dataPath } from "../data-dir"
 import { runShell, toolchainEnv } from "./shell"
 import type { CheckResult, CheckSpec, TaskSpec } from "./task-spec"
 
-/** ASSETS is where authored verifier assets live. */
-export const ASSETS = path.join(import.meta.dir, "..", "verifier-assets")
+/** ASSETS is where verifier assets live, in the private data checkout. */
+export const ASSETS = dataPath("src", "verifier-assets")
 
 function findAsset(asset: string, trajId: string): string | null {
   const globbed = existsSync(ASSETS)

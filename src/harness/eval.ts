@@ -57,7 +57,7 @@ export function main(argv: string[]): number {
   }
   if (!existsSync(args.memory) || !statSync(args.memory).isDirectory()) {
     console.error(
-      `eval: memory folder ${args.memory} missing — regenerate per docs/data-split.json before the paid run`,
+      `eval: memory folder ${args.memory} missing — regenerate per docs/data-split.json in wazoobench-data before the paid run`,
     )
     return 1
   }

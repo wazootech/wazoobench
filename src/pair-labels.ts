@@ -1,6 +1,6 @@
 /**
  * Human labels for merge-judge candidate pairs: validation, an atomically
- * saved store, and export to the `test/fixtures/merge-pairs/pairs.json` shape.
+ * saved store, and export to the merge-pairs fixture shape (`pairs.json` in wazoobench-data).
  */
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs"
 import type { CandidatePair } from "@/pair-mining"

@@ -1,14 +1,15 @@
 /**
  * Task spec and check result shapes (tasks/*.json).
  */
-import { readFileSync, readdirSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync } from "node:fs"
 import path from "node:path"
+import { DATA, dataPath } from "../data-dir"
 
 /** ROOT is the repository root. */
 export const ROOT = path.join(import.meta.dir, "..", "..")
 
-/** TASKS is the folder of task spec JSON files, named <trajId>-<slug>.json. */
-export const TASKS = path.join(ROOT, "tasks")
+/** TASKS is the private folder of task spec JSON files, named <trajId>-<slug>.json. */
+export const TASKS = dataPath("tasks")
 
 /** CheckSpec is one verifier check in a task spec. */
 export interface CheckSpec {
@@ -64,7 +65,10 @@ export function specPath(trajId: string): string {
 
 /** loadSpecs reads the curated task specs (dropped ones, like t0124/t0339/t0720, stay on disk). */
 export function loadSpecs(): TaskSpec[] {
-  const curated = JSON.parse(readFileSync(path.join(ROOT, "docs", "curated-tasks.json"), "utf8")) as {
+  if (!existsSync(TASKS)) {
+    throw new Error(`no task specs in ${DATA}: clone the private wazoobench-data repo there, or set WAZOOBENCH_DATA`)
+  }
+  const curated = JSON.parse(readFileSync(dataPath("docs", "curated-tasks.json"), "utf8")) as {
     tasks: { trajId: string }[]
   }
   const ids = new Set(curated.tasks.map((t) => t.trajId))

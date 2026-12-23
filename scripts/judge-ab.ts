@@ -9,6 +9,7 @@
  * Writes <out>/control and <out>/judge memory folders plus <out>/merges.json.
  * Claim text comes from a gated corpus: keep --out under the gitignored .local/.
  */
+import { dataPath } from "../src/data-dir"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
@@ -20,7 +21,7 @@ import { consolidateByVerdicts, parseVerdicts, type JudgeMerge } from "../src/ju
 const { values } = parseArgs({
   options: {
     claims: { type: "string" },
-    split: { type: "string", default: "docs/data-split.json" },
+    split: { type: "string", default: dataPath("docs", "data-split.json") },
     verdicts: { type: "string" },
     out: { type: "string" },
   },

@@ -10,7 +10,7 @@ import {
 } from "../src/corpus"
 
 const FIXTURE_CORPUS = join(import.meta.dir, "fixtures", "corpus")
-const ATIF_FIXTURE = join(import.meta.dir, "fixtures", "atif", "atif-t0002.json")
+const ATIF_FIXTURE = join(import.meta.dir, "fixtures", "atif", "atif-synthetic.json")
 const MIXED_CORPUS = join(import.meta.dir, "fixtures", "mixed")
 const FIXTURE_SHA = "74feb99375be89e406b71d2e1a9530c3c328ca975b37987ae26e2aff6aed2dd8"
 
@@ -155,11 +155,11 @@ describe("corpus parsing (real smoke trajectory, no network)", () => {
   })
 })
 
-describe("ATIF parsing (trimmed real trajectory t0002)", () => {
-  test("parses the trimmed real ATIF file end to end", async () => {
+describe("ATIF parsing (synthetic trajectory)", () => {
+  test("parses the synthetic ATIF file end to end", async () => {
     const traj = await parseTrajectoryFile(ATIF_FIXTURE)
     expect(traj.format).toBe("atif")
-    expect(traj.trajId).toBe("atif-t0002")
+    expect(traj.trajId).toBe("atif-synthetic")
     const doc = JSON.parse(await readFile(ATIF_FIXTURE, "utf-8"))
     expect(traj.sessionId).toBe(doc.session_id)
     expect(traj.lineCount).toBe(doc.steps.length)
@@ -182,7 +182,7 @@ describe("ATIF parsing (trimmed real trajectory t0002)", () => {
   test("maps ATIF sources to speakers and renders tool-call steps compactly", async () => {
     const traj = await parseTrajectoryFile(ATIF_FIXTURE)
     const userStep = traj.events.find((e) => e.speaker === "user")
-    expect(userStep?.text).toContain("SpanSelector")
+    expect(userStep?.text).toContain("TideTable")
     const agentStep = traj.events.find((e) => e.speaker === "assistant")
     expect(agentStep).toBeDefined()
     // agent -> assistant, tool calls render as `Tool <name>: <args>`
@@ -211,7 +211,7 @@ describe("ATIF parsing (trimmed real trajectory t0002)", () => {
   })
 
   test("rejects a .json file in no recognized format", async () => {
-    const path = join(import.meta.dir, "fixtures", "atif", "atif-t0002.json")
+    const path = join(import.meta.dir, "fixtures", "atif", "atif-synthetic.json")
     const bogus = join(import.meta.dir, "fixtures", "atif")
     await expect(parseTrajectoryFile(join(bogus, "does-not-exist.json"))).rejects.toThrow()
     expect(path).toBeTruthy()

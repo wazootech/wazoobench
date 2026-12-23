@@ -16,7 +16,7 @@ export interface EvalArgs {
   arms: 1 | 2
   /** Comma-separated spec files or ids to run (default: the READY set). */
   tasks?: string
-  /** Shared train-only memory folder (regenerate per docs/data-split.json if missing). */
+  /** Shared train-only memory folder (regenerate per docs/data-split.json in wazoobench-data if missing). */
   memory: string
   maxTurns: number
   tokenCeiling: number

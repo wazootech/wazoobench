@@ -10,6 +10,7 @@
  * The claims come from a gated dataset, so the output goes to the gitignored
  * .local/ folder. Never commit it.
  */
+import { dataPath } from "@/data-dir"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname } from "node:path"
 import { parseArgs } from "node:util"
@@ -28,7 +29,7 @@ import {
 const { values } = parseArgs({
   options: {
     claims: { type: "string" },
-    split: { type: "string", default: "docs/data-split.json" },
+    split: { type: "string", default: dataPath("docs", "data-split.json") },
     embedder: { type: "string", default: "ollama:nomic-embed-text" },
     seed: { type: "string", default: "20261214" },
     out: { type: "string", default: ".local/merge-pairs/candidates.json" },

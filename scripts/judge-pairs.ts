@@ -12,6 +12,7 @@
  *
  * Claim text comes from a gated corpus: keep --out under the gitignored .local/.
  */
+import { dataPath } from "../src/data-dir"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { dirname } from "node:path"
 import { parseArgs } from "node:util"
@@ -24,7 +25,7 @@ import { candidatePairs, pairKey, type JudgePair } from "../src/judge-consolidat
 const { values } = parseArgs({
   options: {
     claims: { type: "string" },
-    split: { type: "string", default: "docs/data-split.json" },
+    split: { type: "string", default: dataPath("docs", "data-split.json") },
     "min-overlap": { type: "string", default: "0.2" },
     embedder: { type: "string" },
     neighbors: { type: "string", default: "5" },

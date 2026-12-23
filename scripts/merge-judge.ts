@@ -15,6 +15,7 @@
  *
  *   bun run scripts/merge-judge.ts --judge qwen3.5:0.8b --cutoff tune --pairs .local/merge-pairs/pairs-v2.json
  */
+import { dataPath } from "@/data-dir"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
@@ -40,7 +41,7 @@ function score(pairs: Pair[], decisions: boolean[]) {
 
 const { values } = parseArgs({
   options: {
-    pairs: { type: "string", default: "test/fixtures/merge-pairs/pairs.json" },
+    pairs: { type: "string", default: dataPath("test", "fixtures", "merge-pairs", "pairs.json") },
     embedder: { type: "string", default: "ollama:nomic-embed-text" },
     "candidate-threshold": { type: "string", default: "0.73" },
     judge: { type: "string", default: "qwen2.5-coder:7b" },

@@ -1,6 +1,6 @@
 # Iteration 3: memory delivery modes
 
-Iteration 2 finding (2026-11-02, docs/runs/2026-11-02-eval): with the budget
+Iteration 2 finding (2026-11-02, docs/runs/2026-11-02-eval-inline in wazoobench-data): with the budget
 fixed at 800k tokens the control arm went 3/3 while the memory arm went 2/3
 (t0505 regressed), and `memory_use` tracking showed the memory-arm agents read
 MEMORY.md but opened **zero** skill files. The memory is present but inert —
@@ -33,6 +33,6 @@ skill files kept) so arm comparisons are self-describing.
     bun run src/harness/eval.ts --memory-mode inline    # or --memory-mode family
 
 Compare against the iter2 folder-mode numbers already in
-docs/runs/2026-11-02-eval/. If both fixes still lose to the control, the
+docs/runs/2026-11-02-eval-inline in wazoobench-data. If both fixes still lose to the control, the
 next hypothesis is memory content (the rules may not cover what these
 specific tasks need), not delivery.

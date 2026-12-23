@@ -1,0 +1,112 @@
+{
+  "schema_version": "ATIF-v1.2",
+  "session_id": "00000000-0000-4000-8000-000000000001",
+  "agent": {
+    "name": "claude-code",
+    "version": "0.0.0",
+    "model_name": "example/model"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-01-05T09:00:01.000Z",
+      "source": "user",
+      "message": "The TideTable widget in `/app` shows yesterday's low tide after midnight. Fix it without touching the tests."
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-01-05T09:00:02.000Z",
+      "source": "agent",
+      "message": "",
+      "model_name": "example/model",
+      "reasoning_content": "I should find the widget before changing it.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_2",
+          "function_name": "Bash",
+          "arguments": {
+            "command": "find /app -name \"tide_table.py\"",
+            "description": "Find the widget"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_2",
+            "content": "/app/lib/tide_table.py"
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-01-05T09:00:03.000Z",
+      "source": "agent",
+      "message": "",
+      "model_name": "example/model",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_3",
+          "function_name": "Read",
+          "arguments": {
+            "file_path": "/app/lib/tide_table.py",
+            "limit": 80
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_3",
+            "content": "1\tdef row_1(self): return self.rows[1]\n2\tdef row_2(self): return self.rows[2]\n3\tdef row_3(self): return self.rows[3]\n4\tdef row_4(self): return self.rows[4]\n5\tdef row_5(self): return self.rows[5]\n6\tdef row_6(self): return self.rows[6]\n7\tdef row_7(self): return self.rows[7]\n8\tdef row_8(self): return self.rows[8]\n9\tdef row_9(self): return self.rows[9]\n10\tdef row_10(self): return self.rows[10]\n11\tdef row_11(self): return self.rows[11]\n12\tdef row_12(self): return self.rows[12]\n13\tdef row_13(self): return self.rows[13]\n14\tdef row_14(self): return self.rows[14]\n15\tdef row_15(self): return self.rows[15]\n16\tdef row_16(self): return self.rows[16]\n17\tdef row_17(self): return self.rows[17]\n18\tdef row_18(self): return self.rows[18]\n19\tdef row_19(self): return self.rows[19]\n20\tdef row_20(self): return self.rows[20]"
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-01-05T09:00:04.000Z",
+      "source": "agent",
+      "message": "",
+      "model_name": "example/model",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_4",
+          "function_name": "Edit",
+          "arguments": {
+            "file_path": "/app/lib/tide_table.py",
+            "old_string": "date.today()",
+            "new_string": "self.clock.today()"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_4",
+            "content": "The file was updated."
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-01-05T09:00:05.000Z",
+      "source": "agent",
+      "message": "The widget now reads the date from its own clock, so it rolls over at midnight.",
+      "model_name": "example/model"
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-01-05T09:00:06.000Z",
+      "source": "user",
+      "message": "# Verifier result\n\nPASS"
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 1200,
+    "total_completion_tokens": 90,
+    "total_steps": 6
+  }
+}

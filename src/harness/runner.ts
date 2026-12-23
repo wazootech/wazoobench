@@ -10,7 +10,7 @@
  *
  * Paid API calls happen ONLY when this runs; tests and verifiers cost nothing.
  *
- * Usage: bun run src/harness/runner.ts --task tasks/<spec>.json --arm memory|control
+ * Usage: bun run src/harness/runner.ts --task <data>/tasks/<spec>.json --arm memory|control
  *          --workdir <dir> --out <result.json> [--memory <dir>] [--provider deepseek|claude] ...
  */
 import { mkdirSync } from "node:fs"

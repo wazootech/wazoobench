@@ -7,7 +7,7 @@
  *
  * Serves on 127.0.0.1 only. Every answer is saved to --labels at once, so
  * closing the tab or the server loses nothing. The export has the shape of
- * test/fixtures/merge-pairs/pairs.json plus band, cos, and split. It holds
+ * the merge-pairs fixture (in wazoobench-data) plus band, cos, and split. It holds
  * gated corpus text: keep it under .local/.
  */
 import { readFileSync, writeFileSync } from "node:fs"

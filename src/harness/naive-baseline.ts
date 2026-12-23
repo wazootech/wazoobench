@@ -15,9 +15,9 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import { buildT0611Workdirs, PYTHON } from "./naive-t0611"
 import { runShell } from "./shell"
-import { ROOT } from "./task-spec"
+import { dataPath } from "../data-dir"
+import { ASSETS } from "./verifier-contract"
 
-const ASSETS = path.join(ROOT, "src", "verifier-assets")
 const GO = existsSync("/usr/local/go/bin/go") ? "/usr/local/go/bin/go" : "go"
 
 /** ArmReport is one variant's contract outcome. */
@@ -88,7 +88,7 @@ function finish(report: TaskReport): TaskReport {
   return report
 }
 
-/** main builds both variants of each task, grades them, and writes docs/naive-baseline-report.json. */
+/** main builds both variants of each task, grades them, and writes docs/naive-baseline-report.json in the data checkout. */
 export function main(argv: string[]): number {
   let base: string
   if (argv.includes("--keep-workdirs")) {
@@ -104,7 +104,7 @@ export function main(argv: string[]): number {
     cpSync(path.join(ASSETS, `t0188-labelsort-${label}`), t0188Dirs[label]!, { recursive: true })
   }
   const reports = [finish(checkT0188(t0188Dirs)), finish(checkT0611(buildT0611Workdirs(base, ASSETS)))]
-  const out = path.join(ROOT, "docs", "naive-baseline-report.json")
+  const out = dataPath("docs", "naive-baseline-report.json")
   writeFileSync(out, JSON.stringify(reports, null, 2))
   console.log(`wrote ${out}`)
   return reports.every((r) => r.discriminates) ? 0 : 1

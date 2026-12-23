@@ -7,6 +7,7 @@
  *   bun run scripts/consolidation-ab.ts --claims <state>/claims.json \
  *     --embedder ollama:nomic-embed-text --threshold 0.73 --out docs/runs/<dir>
  */
+import { dataPath } from "../src/data-dir"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
@@ -18,7 +19,7 @@ import type { Claim } from "../src/extraction"
 const { values } = parseArgs({
   options: {
     claims: { type: "string" },
-    split: { type: "string", default: "docs/data-split.json" },
+    split: { type: "string", default: dataPath("docs", "data-split.json") },
     embedder: { type: "string", multiple: true, default: [] },
     threshold: { type: "string", multiple: true, default: [] },
     sample: { type: "string", default: "12" },
