@@ -26,13 +26,16 @@ describe("claim graph import + SPARQL provenance", () => {
 
   test("imported claims round-trip through SPARQL with full provenance", async () => {
     const response = await client.sparql({
-      query: `PREFIX worlds: <https://worlds.wazoo.dev/ns/memory#>
-PREFIX wazoo: <https://wazoo.dev/ns/frontiermemory#>
+      query: `PREFIX schema: <https://schema.org/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX wazoo: <https://schema.wazoo.dev/>
 SELECT ?claimText ?trajId ?turn ?outcome WHERE {
-  ?claim worlds:claimText ?claimText .
-  ?claim wazoo:trajId ?trajId .
-  ?claim wazoo:turn ?turn .
-  ?claim wazoo:outcome ?outcome .
+  ?claim a wazoo:Memory .
+  ?claim schema:text ?claimText .
+  ?claim schema:identifier ?trajId .
+  ?claim prov:wasDerivedFrom ?message .
+  ?message schema:position ?turn .
+  OPTIONAL { ?claim schema:actionStatus ?outcome }
 }`,
     })
     if (response.kind !== "select") throw new Error("expected select")
@@ -42,18 +45,19 @@ SELECT ?claimText ?trajId ?turn ?outcome WHERE {
     const first = bindings[0] as Record<string, { value: string }>
     expect(first.trajId.value).toBe("claude-code-intro")
     expect(Number(first.turn.value)).toBeGreaterThan(0)
-    expect(first.outcome.value).toContain("OutcomeUnknown")
+    // The fixture has no verdict, so its claims have no status.
+    expect(first.outcome).toBeUndefined()
   })
 
   test("trajectory metadata is queryable", async () => {
     const valid = await client.sparql({
-      query: `PREFIX schema: <http://schema.org/>
+      query: `PREFIX schema: <https://schema.org/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
-PREFIX wazoo: <https://wazoo.dev/ns/frontiermemory#>
+PREFIX wazoo: <https://schema.wazoo.dev/>
 SELECT ?trajId (COUNT(?msg) AS ?eventCount) WHERE {
   ?msg prov:wasGeneratedBy ?traj .
-  ?traj wazoo:trajId ?trajId .
-  ?traj a wazoo:Trajectory .
+  ?traj schema:identifier ?trajId .
+  ?traj a wazoo:Run .
 } GROUP BY ?trajId`,
     })
     expect(valid.kind).toBe("select")

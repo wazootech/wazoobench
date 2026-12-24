@@ -4,9 +4,9 @@
  * network — the rules-clean configuration).
  *
  * Same shapes memorybench emits: schema:Conversation per trajectory,
- * schema:Message per event, and one worlds:*Claim node per claim wired with
- * prov:wasDerivedFrom to its trajectory plus the Wazoo provenance extension
- * (wazoo:trajId, wazoo:turn, wazoo:outcome).
+ * schema:Message per event, and one wazoo:Memory node per claim. A claim points
+ * with prov:wasDerivedFrom to its message, which has the turn (schema:position)
+ * and points to the trajectory (a wazoo:Run) with prov:wasGeneratedBy.
  */
 
 import { mkdir } from "node:fs/promises"
@@ -20,7 +20,6 @@ import {
   SCHEMA,
   TURTLE_PREFIXES,
   WAZOO,
-  WORLDS,
   CLAIM_TYPE_BY_NAME,
   outcomeTerm,
   type Outcome,
@@ -173,9 +172,10 @@ export function eventUrn(trajId: string, turn: number): string {
 export function serializeTrajectory(traj: Trajectory): string {
   const trajUri = trajectoryUrn(traj.trajId)
   const lines: string[] = []
-  lines.push(`<${trajUri}> a schema:Conversation, wazoo:Trajectory ;`)
-  lines.push(`  wazoo:trajId ${turtleLiteral(traj.trajId)} ;`)
-  lines.push(`  wazoo:outcome <${outcomeTerm(traj.outcome)}> ;`)
+  lines.push(`<${trajUri}> a schema:Conversation, wazoo:Run ;`)
+  lines.push(`  schema:identifier ${turtleLiteral(traj.trajId)} ;`)
+  const status = outcomeTerm(traj.outcome)
+  if (status) lines.push(`  schema:actionStatus <${status}> ;`)
   if (traj.sessionId) lines.push(`  schema:name ${turtleLiteral(traj.sessionId)} ;`)
   lines.push(`  prov:wasDerivedFrom ${turtleLiteral(traj.path)} .`)
   for (const event of traj.events) {
@@ -193,22 +193,27 @@ export function serializeTrajectory(traj: Trajectory): string {
 }
 
 export function serializeClaim(claim: Claim): string {
-  const type = CLAIM_TYPE_BY_NAME[claim.type] ?? WORLDS.FactClaim
+  const type = CLAIM_TYPE_BY_NAME[claim.type] ?? SCHEMA.Claim
+  const message = eventUrn(claim.trajId, claim.turn)
+  const status = outcomeTerm(claim.outcome)
   const lines: string[] = []
-  lines.push(`<${claim.id}> a rdf:Statement, worlds:Claim, <${type}> ;`)
-  lines.push(`  worlds:claimSubject ${turtleLiteral(claim.subject)} ;`)
-  lines.push(`  worlds:claimText ${turtleLiteral(claim.claimText)} ;`)
-  if (claim.action) lines.push(`  worlds:claimAction ${turtleLiteral(claim.action)} ;`)
-  if (claim.object) lines.push(`  worlds:claimObject ${turtleLiteral(claim.object)} ;`)
-  if (claim.when) lines.push(`  worlds:claimWhen ${turtleLiteral(claim.when)} ;`)
-  if (claim.where) lines.push(`  worlds:claimWhere ${turtleLiteral(claim.where)} ;`)
-  lines.push(`  worlds:status <${WORLDS.Active}> ;`)
-  lines.push(`  prov:wasDerivedFrom <${trajectoryUrn(claim.trajId)}> ;`)
-  lines.push(`  wazoo:trajId ${turtleLiteral(claim.trajId)} ;`)
-  lines.push(`  wazoo:turn ${turtleInt(claim.turn)} ;`)
-  lines.push(`  wazoo:outcome <${outcomeTerm(claim.outcome)}> ;`)
-  lines.push(`  wazoo:speaker ${turtleLiteral(claim.speaker)} ;`)
+  lines.push(`<${claim.id}> a rdf:Statement, wazoo:Memory, <${type}> ;`)
+  lines.push(`  schema:about ${turtleLiteral(claim.subject)} ;`)
+  lines.push(`  schema:text ${turtleLiteral(claim.claimText)} ;`)
+  if (claim.action) lines.push(`  wazoo:predicate ${turtleLiteral(claim.action)} ;`)
+  if (claim.object) lines.push(`  wazoo:object ${turtleLiteral(claim.object)} ;`)
+  if (claim.when) lines.push(`  schema:temporalCoverage ${turtleLiteral(claim.when)} ;`)
+  if (claim.where) lines.push(`  schema:spatialCoverage ${turtleLiteral(claim.where)} ;`)
+  lines.push(`  prov:wasDerivedFrom <${message}> ;`)
+  lines.push(`  schema:identifier ${turtleLiteral(claim.trajId)} ;`)
+  if (status) lines.push(`  schema:actionStatus <${status}> ;`)
+  lines.push(`  schema:author ${turtleLiteral(claim.speaker)} ;`)
   lines.push(`  wazoo:extractor ${turtleLiteral(claim.extractor)} .`)
+  // The dream phase imports trajectories without their events, so the message
+  // that carries the turn has to be written with the claim.
+  lines.push(`<${message}> a schema:Message ;`)
+  lines.push(`  schema:position ${turtleInt(claim.turn)} ;`)
+  lines.push(`  prov:wasGeneratedBy <${trajectoryUrn(claim.trajId)}> .`)
   return lines.join("\n")
 }
 
@@ -300,4 +305,4 @@ export async function importGraph(opts: {
   return client
 }
 
-export { RDF, PROV, SCHEMA, WORLDS, WAZOO, type Outcome }
+export { RDF, PROV, SCHEMA, WAZOO, type Outcome }

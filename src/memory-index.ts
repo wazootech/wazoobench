@@ -4,7 +4,7 @@
  *   bun run src/index.ts <phase> --corpus <dir> --out <dir> [options]
  *
  * Phases (run one, or `all` to chain all three):
- *   ingest   parse corpus trajectories, extract worlds:Claim quads
+ *   ingest   parse corpus trajectories, extract wazoo:Memory quads
  *            (DeepSeek via DEEPSEEK_API_KEY, deterministic fallback on
  *            failure; --fallback-only skips the network entirely)
  *   dream    curate the claim graph via SPARQL + hybrid search
