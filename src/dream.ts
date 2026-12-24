@@ -24,7 +24,7 @@
 import { consolidateByEmbedding, type TextEmbedder } from "./embedding-consolidation"
 import { consolidateByVerdicts } from "./judge-consolidation"
 import type { SearchRequest, SearchResponse, SparqlRequest, SparqlResponse } from "@wazootech/worlds-sdk"
-import { SPARQL_PREFIXES, type Outcome } from "./ontology"
+import { claimTypeOf, outcomeOf, SCHEMA, SCHEMA_HTTP_IRI, sparqlPrefixes, type Outcome } from "./ontology"
 import type { Claim, ClaimType, Extractor } from "./extraction"
 
 export interface Evidence {
@@ -377,24 +377,40 @@ interface DreamClient {
   search(request: SearchRequest): Promise<SearchResponse>
 }
 
-/** SPARQL selection + provenance join over the claim graph. */
+/**
+ * SPARQL selection + provenance join over the claim graph. It runs once for each
+ * form of the schema.org namespace: one query with alternative paths is so slow
+ * on a real graph that it times out.
+ */
 export async function selectClaimBindings(
   client: Pick<DreamClient, "sparql">
 ): Promise<ClaimBinding[]> {
-  const query = `${SPARQL_PREFIXES}
-SELECT ?claimText ?type ?subject ?action ?object ?where ?trajId ?turn ?outcome ?speaker WHERE {
-  ?claim worlds:claimText ?claimText .
-  ?claim wazoo:trajId ?trajId .
-  ?claim wazoo:turn ?turn .
-  ?claim wazoo:outcome ?outcome .
-  ?claim wazoo:speaker ?speaker .
-  ?claim rdf:type ?typeRaw .
-  FILTER(?typeRaw IN (worlds:FactClaim, worlds:EventClaim, worlds:PreferenceClaim, worlds:RelationshipClaim, worlds:PlanClaim))
-  BIND(REPLACE(STR(?typeRaw), STR(worlds:), "") AS ?type)
-  OPTIONAL { ?claim worlds:claimSubject ?subject }
-  OPTIONAL { ?claim worlds:claimAction ?action }
-  OPTIONAL { ?claim worlds:claimObject ?object }
-  OPTIONAL { ?claim worlds:claimWhere ?where }
+  const rows = new Map<string, ClaimBinding>()
+  for (const schemaIri of [SCHEMA._iri, SCHEMA_HTTP_IRI]) {
+    for (const [key, binding] of await selectWithSchema(client, schemaIri)) rows.set(key, binding)
+  }
+  return [...rows.values()]
+}
+
+/** One entry per row. The key is the same for a claim stored under both forms. */
+async function selectWithSchema(
+  client: Pick<DreamClient, "sparql">,
+  schemaIri: string
+): Promise<[string, ClaimBinding][]> {
+  const query = `${sparqlPrefixes(schemaIri)}
+SELECT ?claim ?claimText ?type ?subject ?action ?object ?where ?trajId ?turn ?outcome ?speaker WHERE {
+  ?claim schema:text ?claimText .
+  ?claim schema:identifier ?trajId .
+  ?claim prov:wasDerivedFrom ?message .
+  ?message schema:position ?turn .
+  ?claim schema:author ?speaker .
+  ?claim rdf:type ?type .
+  FILTER(?type IN (schema:Claim, wazoo:EventMemory, wazoo:PreferenceMemory, wazoo:RelationshipMemory, wazoo:PlanMemory))
+  OPTIONAL { ?claim schema:actionStatus ?outcome }
+  OPTIONAL { ?claim schema:about ?subject }
+  OPTIONAL { ?claim wazoo:predicate ?action }
+  OPTIONAL { ?claim wazoo:object ?object }
+  OPTIONAL { ?claim schema:spatialCoverage ?where }
 }
 ORDER BY ?trajId ?turn`
 
@@ -410,30 +426,20 @@ ORDER BY ?trajId ?turn`
       const s = v && typeof v.value === "string" ? v.value : undefined
       return s && s.length > 0 ? s : undefined
     }
-    const outcomeRaw = value("outcome") ?? ""
-    const outcome: Outcome = outcomeRaw.includes("OutcomePass")
-      ? "PASS"
-      : outcomeRaw.includes("OutcomeFail")
-        ? "FAIL"
-        : "unknown"
-    const typeRaw = (value("type") ?? "FactClaim").toLowerCase()
-    const type: ClaimType =
-      (["fact", "event", "preference", "relationship", "plan"] as const).find((t) =>
-        typeRaw.startsWith(t)
-      ) ?? "fact"
-    return {
+    const binding: ClaimBinding = {
       claimText: value("claimText") ?? "",
-      type,
+      type: claimTypeOf(value("type")),
       subject: value("subject"),
       action: value("action"),
       object: value("object"),
       where: value("where"),
       trajId: value("trajId") ?? "",
       turn: Number(value("turn") ?? 0),
-      outcome,
+      outcome: outcomeOf(value("outcome")),
       speaker: value("speaker") as ClaimBinding["speaker"],
       extractor: value("extractor") as ClaimBinding["extractor"],
     }
+    return [JSON.stringify([value("claim"), binding]), binding]
   })
 }
 

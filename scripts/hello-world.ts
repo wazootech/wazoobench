@@ -23,10 +23,22 @@ const TOKEN = process.env.WORLDS_TOKEN ?? ""
 const WORLD_ID = process.env.WORLD_ID ?? ""
 const STATE_FILE = process.env.HELLO_WORLD_STATE ?? ".hello-world.json"
 
-const VOCAB = "https://wazoo.dev/vocab#"
+const WAZOO = "https://schema.wazoo.dev/"
+const SCHEMA = "https://schema.org/"
+// Names the fixture's memories, not terms. It keeps its form so that a world
+// seeded before the shared vocabulary gets no second copy of each memory.
+const FIXTURE = "https://wazoo.dev/vocab#hello/"
 const XSD = "http://www.w3.org/2001/XMLSchema#"
 // Fixed stamp: the fixture is a reproducible artifact, not a journal.
 const T0 = "2026-11-05T00:00:00Z"
+
+const CLASS_BY_KIND: Record<string, string> = {
+  decision: "DecisionMemory",
+  preference: "PreferenceMemory",
+  person: "PersonMemory",
+  project: "ProjectMemory",
+  finding: "FindingMemory",
+}
 
 const MEMORIES: Array<{ kind: string; statement: string }> = [
   { kind: "decision", statement: "Hello, world: this fixture verifies the local memory loop end to end" },
@@ -52,17 +64,18 @@ function iriFor(kind: string, statement: string): string {
   // Named IRIs make re-runs idempotent: same statement, same subject, so a
   // re-import writes the same triples instead of adding blank-node duplicates.
   const hash = sha256(`${kind}|${statement}`).slice(0, 16)
-  return `<${VOCAB}hello/${kind}-${hash}>`
+  return `<${FIXTURE}${kind}-${hash}>`
 }
 
 function turtleFor(kind: string, statement: string): string {
   const esc = statement.replace(/\\/g, "\\\\").replace(/"/g, '\\"')
   return [
-    `@prefix wz: <${VOCAB}> .`,
+    `@prefix wazoo: <${WAZOO}> .`,
+    `@prefix schema: <${SCHEMA}> .`,
     `@prefix xsd: <${XSD}> .`,
-    `${iriFor(kind, statement)} a wz:${kind} ;`,
-    `  wz:statement "${esc}" ;`,
-    `  wz:recordedAt "${T0}"^^xsd:dateTime .`,
+    `${iriFor(kind, statement)} a wazoo:${CLASS_BY_KIND[kind]} ;`,
+    `  schema:text "${esc}" ;`,
+    `  schema:dateCreated "${T0}"^^xsd:dateTime .`,
   ].join("\n") + "\n"
 }
 
@@ -134,7 +147,7 @@ async function main(): Promise<Seeded> {
   }
 
   const check = await sparql(key, worldId,
-    `PREFIX wz: <${VOCAB}>\nSELECT ?kind ?statement ?when WHERE { ?m a ?kind ; wz:statement ?statement ; wz:recordedAt "${T0}"^^<${XSD}dateTime> . } ORDER BY ?statement`)
+    `PREFIX schema: <${SCHEMA}>\nSELECT ?kind ?statement ?when WHERE { ?m a ?kind ; schema:text ?statement ; schema:dateCreated "${T0}"^^<${XSD}dateTime> . FILTER(STRSTARTS(STR(?kind), "${WAZOO}")) } ORDER BY ?statement`)
   console.log(`seeded ${quads} quads; verified ${check.length} typed memories by SPARQL`)
   if (check.length < MEMORIES.length) {
     throw new Error(`fixture incomplete: ${check.length}/${MEMORIES.length} memories visible`)

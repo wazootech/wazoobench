@@ -1,5 +1,5 @@
 /**
- * Claim extraction: turn trajectories into `worlds:Claim` assertions with
+ * Claim extraction: turn trajectories into `wazoo:Memory` assertions with
  * trajectory provenance.
  *
  * Two extractors, deliberately:

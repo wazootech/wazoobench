@@ -1,12 +1,14 @@
 /**
  * RDF vocabulary for the FrontierMemory claim graph.
  *
- * Mirrors the worlds ontology used in wazoo-memorybench (same namespaces, the
- * subset this pipeline emits) plus a Wazoo extension namespace for
- * trajectory provenance: which trajectory a claim was derived from, at which
- * turn, and with which PASS/FAIL outcome. Provenance is the thing SPARQL
- * gives us that plain note stores do not.
+ * The subset of the shared Wazoo vocabulary (https://schema.wazoo.dev/) that
+ * this pipeline emits, with schema.org and PROV for trajectory provenance:
+ * which trajectory a claim was derived from, at which turn, and with which
+ * PASS/FAIL outcome. Provenance is the thing SPARQL gives us that plain note
+ * stores do not.
  */
+
+import type { ClaimType } from "./extraction"
 
 export const RDF = Object.freeze({
   _iri: "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
@@ -27,16 +29,24 @@ export const XSD = Object.freeze({
 } as const)
 
 export const SCHEMA = Object.freeze({
-  _iri: "http://schema.org/",
-  Conversation: "http://schema.org/Conversation",
-  Message: "http://schema.org/Message",
-  text: "http://schema.org/text",
-  dateCreated: "http://schema.org/dateCreated",
-  position: "http://schema.org/position",
-  author: "http://schema.org/author",
-  creator: "http://schema.org/creator",
-  hasPart: "http://schema.org/hasPart",
-  name: "http://schema.org/name",
+  _iri: "https://schema.org/",
+  Conversation: "https://schema.org/Conversation",
+  Message: "https://schema.org/Message",
+  text: "https://schema.org/text",
+  dateCreated: "https://schema.org/dateCreated",
+  position: "https://schema.org/position",
+  author: "https://schema.org/author",
+  creator: "https://schema.org/creator",
+  hasPart: "https://schema.org/hasPart",
+  name: "https://schema.org/name",
+  Claim: "https://schema.org/Claim",
+  about: "https://schema.org/about",
+  temporalCoverage: "https://schema.org/temporalCoverage",
+  spatialCoverage: "https://schema.org/spatialCoverage",
+  identifier: "https://schema.org/identifier",
+  actionStatus: "https://schema.org/actionStatus",
+  CompletedActionStatus: "https://schema.org/CompletedActionStatus",
+  FailedActionStatus: "https://schema.org/FailedActionStatus",
 } as const)
 
 export const PROV = Object.freeze({
@@ -48,41 +58,21 @@ export const PROV = Object.freeze({
   atTime: "http://www.w3.org/ns/prov#atTime",
 } as const)
 
-export const WORLDS = Object.freeze({
-  _iri: "https://worlds.wazoo.dev/ns/memory#",
-  Claim: "https://worlds.wazoo.dev/ns/memory#Claim",
-  FactClaim: "https://worlds.wazoo.dev/ns/memory#FactClaim",
-  EventClaim: "https://worlds.wazoo.dev/ns/memory#EventClaim",
-  PreferenceClaim: "https://worlds.wazoo.dev/ns/memory#PreferenceClaim",
-  RelationshipClaim: "https://worlds.wazoo.dev/ns/memory#RelationshipClaim",
-  PlanClaim: "https://worlds.wazoo.dev/ns/memory#PlanClaim",
-  claimSubject: "https://worlds.wazoo.dev/ns/memory#claimSubject",
-  claimAction: "https://worlds.wazoo.dev/ns/memory#claimAction",
-  claimObject: "https://worlds.wazoo.dev/ns/memory#claimObject",
-  claimText: "https://worlds.wazoo.dev/ns/memory#claimText",
-  claimWhen: "https://worlds.wazoo.dev/ns/memory#claimWhen",
-  claimWhere: "https://worlds.wazoo.dev/ns/memory#claimWhere",
-  status: "https://worlds.wazoo.dev/ns/memory#status",
-  Active: "https://worlds.wazoo.dev/ns/memory#Active",
-  Superseded: "https://worlds.wazoo.dev/ns/memory#Superseded",
-} as const)
+/** The older form of the schema.org namespace. We read it but never write it. */
+export const SCHEMA_HTTP_IRI = "http://schema.org/"
 
-/**
- * Wazoo extension for FrontierMemory trajectory provenance. Not part of the
- * upstream worlds ontology: the benchmark corpus is a set of labeled
- * trajectories, and every claim must remember where it came from.
- */
+/** Terms of the shared Wazoo vocabulary, defined at https://schema.wazoo.dev/. */
 export const WAZOO = Object.freeze({
-  _iri: "https://wazoo.dev/ns/frontiermemory#",
-  trajId: "https://wazoo.dev/ns/frontiermemory#trajId",
-  turn: "https://wazoo.dev/ns/frontiermemory#turn",
-  outcome: "https://wazoo.dev/ns/frontiermemory#outcome",
-  speaker: "https://wazoo.dev/ns/frontiermemory#speaker",
-  extractor: "https://wazoo.dev/ns/frontiermemory#extractor",
-  Trajectory: "https://wazoo.dev/ns/frontiermemory#Trajectory",
-  OutcomePass: "https://wazoo.dev/ns/frontiermemory#OutcomePass",
-  OutcomeFail: "https://wazoo.dev/ns/frontiermemory#OutcomeFail",
-  OutcomeUnknown: "https://wazoo.dev/ns/frontiermemory#OutcomeUnknown",
+  _iri: "https://schema.wazoo.dev/",
+  Memory: "https://schema.wazoo.dev/Memory",
+  EventMemory: "https://schema.wazoo.dev/EventMemory",
+  PreferenceMemory: "https://schema.wazoo.dev/PreferenceMemory",
+  RelationshipMemory: "https://schema.wazoo.dev/RelationshipMemory",
+  PlanMemory: "https://schema.wazoo.dev/PlanMemory",
+  predicate: "https://schema.wazoo.dev/predicate",
+  object: "https://schema.wazoo.dev/object",
+  extractor: "https://schema.wazoo.dev/extractor",
+  Run: "https://schema.wazoo.dev/Run",
 } as const)
 
 export const TURTLE_PREFIXES = [
@@ -91,33 +81,50 @@ export const TURTLE_PREFIXES = [
   `@prefix xsd: <${XSD._iri}> .`,
   `@prefix schema: <${SCHEMA._iri}> .`,
   `@prefix prov: <${PROV._iri}> .`,
-  `@prefix worlds: <${WORLDS._iri}> .`,
   `@prefix wazoo: <${WAZOO._iri}> .`,
   `@prefix urn: <urn:> .`,
 ].join("\n")
 
-export const SPARQL_PREFIXES = [
-  `PREFIX rdf: <${RDF._iri}>`,
-  `PREFIX rdfs: <${RDFS._iri}>`,
-  `PREFIX xsd: <${XSD._iri}>`,
-  `PREFIX schema: <${SCHEMA._iri}>`,
-  `PREFIX prov: <${PROV._iri}>`,
-  `PREFIX worlds: <${WORLDS._iri}>`,
-  `PREFIX wazoo: <${WAZOO._iri}>`,
-].join("\n")
-
-export const CLAIM_TYPE_BY_NAME: Record<string, string> = {
-  fact: WORLDS.FactClaim,
-  event: WORLDS.EventClaim,
-  preference: WORLDS.PreferenceClaim,
-  relationship: WORLDS.RelationshipClaim,
-  plan: WORLDS.PlanClaim,
+/** sparqlPrefixes returns the prefixes, with schema: for one form of schema.org. */
+export function sparqlPrefixes(schemaIri: string): string {
+  return [
+    `PREFIX rdf: <${RDF._iri}>`,
+    `PREFIX rdfs: <${RDFS._iri}>`,
+    `PREFIX xsd: <${XSD._iri}>`,
+    `PREFIX schema: <${schemaIri}>`,
+    `PREFIX prov: <${PROV._iri}>`,
+    `PREFIX wazoo: <${WAZOO._iri}>`,
+  ].join("\n")
 }
 
-export function outcomeTerm(outcome: Outcome): string {
-  if (outcome === "PASS") return WAZOO.OutcomePass
-  if (outcome === "FAIL") return WAZOO.OutcomeFail
-  return WAZOO.OutcomeUnknown
+export const CLAIM_TYPE_BY_NAME: Record<ClaimType, string> = {
+  fact: SCHEMA.Claim,
+  event: WAZOO.EventMemory,
+  preference: WAZOO.PreferenceMemory,
+  relationship: WAZOO.RelationshipMemory,
+  plan: WAZOO.PlanMemory,
+}
+
+/** claimTypeOf returns the claim type that a class stands for, or "fact" if none. */
+export function claimTypeOf(iri: string | undefined): ClaimType {
+  const names = Object.keys(CLAIM_TYPE_BY_NAME) as ClaimType[]
+  const term = iri?.replace(SCHEMA_HTTP_IRI, SCHEMA._iri)
+  return names.find((name) => CLAIM_TYPE_BY_NAME[name] === term) ?? "fact"
+}
+
+/** The status of a run with this outcome. An unknown outcome has no status. */
+export function outcomeTerm(outcome: Outcome): string | undefined {
+  if (outcome === "PASS") return SCHEMA.CompletedActionStatus
+  if (outcome === "FAIL") return SCHEMA.FailedActionStatus
+  return undefined
+}
+
+/** outcomeOf returns the outcome that a status stands for. No status means unknown. */
+export function outcomeOf(iri: string | undefined): Outcome {
+  const status = iri?.replace(SCHEMA_HTTP_IRI, SCHEMA._iri)
+  if (status === SCHEMA.CompletedActionStatus) return "PASS"
+  if (status === SCHEMA.FailedActionStatus) return "FAIL"
+  return "unknown"
 }
 
 export type Outcome = "PASS" | "FAIL" | "unknown"
