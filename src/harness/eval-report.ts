@@ -13,6 +13,7 @@ export interface TaskResult {
   turns?: number
   tokens?: Partial<TokenUsage>
   seconds?: number
+  memory_calls?: { ok: boolean }[]
   error?: string
 }
 
@@ -60,7 +61,7 @@ function taskRow(r: TaskResult): string {
   const tokens = `${t.input_tokens ?? "?"}/${t.cached_input_tokens ?? "?"}/${t.output_tokens ?? "?"}`
   return (
     `| ${r.taskId} | ${r.arm} | ${r.passed ? "PASS" : "FAIL"} | ${r.status ?? "?"} | ${r.turns ?? "?"} ` +
-    `| ${tokens} | ${r.seconds ?? "?"} |`
+    `| ${tokens} | ${r.memory_calls?.length ?? 0} | ${r.seconds ?? "?"} |`
   )
 }
 
@@ -91,9 +92,9 @@ export function markdownReport(
     "",
     "## Per-task results",
     "",
-    "| task | arm | passed | status | turns | tokens (in/cached/out) | seconds |",
+    "| task | arm | passed | status | turns | tokens (in/cached/out) | memory queries | seconds |",
   )
-  lines.push("|---|---|---|---|---|---|---|")
+  lines.push("|---|---|---|---|---|---|---|---|")
   const cmp = (x: string, y: string) => (x < y ? -1 : x > y ? 1 : 0)
   const sorted = [...results].sort((a, b) => cmp(a.taskId, b.taskId) || cmp(a.arm, b.arm))
   lines.push(...sorted.map(taskRow))

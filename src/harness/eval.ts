@@ -12,7 +12,7 @@
  *     bun run eval          # bun run src/harness/eval.ts [--provider deepseek|claude] [--model ...] [--arms 2]
  *     bun run eval:list     # what would run, without any API spend
  */
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { parseEvalArgs } from "./eval-args"
 import { markdownReport, type TaskResult } from "./eval-report"
@@ -23,9 +23,9 @@ import { loadSpecs, ROOT, type TaskSpec } from "./task-spec"
 const RUNS = path.join(ROOT, "docs", "runs")
 
 /** outDir picks a fresh docs/runs folder; same-day reruns are numbered so workdirs are never reused. */
-function outDir(mode: string): string {
+function outDir(): string {
   const date = new Date().toISOString().slice(0, 10)
-  const name = (n: number) => `${date}-eval${mode === "folder" ? "" : `-${mode}`}${n > 1 ? `-${n}` : ""}`
+  const name = (n: number) => `${date}-eval${n > 1 ? `-${n}` : ""}`
   let n = 1
   const used = (dir: string) => existsSync(dir) && readdirSync(dir).some((f) => f.startsWith("workdir-"))
   while (used(path.join(RUNS, name(n)))) n += 1
@@ -55,14 +55,12 @@ export function main(argv: string[]): number {
     const wanted = new Set(args.tasks.split(",").map((p) => path.basename(p.trim()).split("-")[0]))
     ready = ready.filter(([s]) => wanted.has(s.trajId))
   }
-  if (!existsSync(args.memory) || !statSync(args.memory).isDirectory()) {
-    console.error(
-      `eval: memory folder ${args.memory} missing — regenerate per docs/data-split.json in wazoobench-data before the paid run`,
-    )
+  if (!existsSync(args.memory)) {
+    console.error(`eval: no world at ${args.memory}; build it with \`bun run world\` before the paid run`)
     return 1
   }
 
-  const dir = outDir(args.memoryMode)
+  const dir = outDir()
   const results: TaskResult[] = []
   for (const [index, [spec]] of ready.entries()) {
     for (const arm of args.arms === 2 ? (["memory", "control"] as const) : (["memory"] as const)) {
@@ -86,7 +84,6 @@ export function main(argv: string[]): number {
       const out = path.join(dir, `result-${spec.trajId}-${arm}.json`)
       const memory = arm === "memory" ? args.memory : null
       const result = redactResult(runTask(spec, { ...args, arm, memory, workdir, out }))
-      if (arm === "memory" && args.memoryMode !== "folder") result.arm = `memory-${args.memoryMode}`
       results.push(result)
       writeFileSync(path.join(dir, "results.json"), JSON.stringify(results, null, 2))
     }

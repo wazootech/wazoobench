@@ -9,8 +9,10 @@
         "@tensorflow/tfjs": "^4.22.0",
         "@tensorflow/tfjs-backend-wasm": "^4.22.0",
         "@tensorflow/tfjs-core": "^4.22.0",
-        "@wazootech/worlds-sdk": "^0.16.0",
-        "@wazootech/worlds-sqlite": "^0.16.0",
+        "@wazootech/tools": "^0.16.12",
+        "@wazootech/worlds-sdk": "^0.16.12",
+        "@wazootech/worlds-sqlite": "^0.16.12",
+        "ai": "^7.0.93",
       },
       "devDependencies": {
         "@types/bun": "^1.2.14",
@@ -111,11 +113,13 @@
 
     "@wazootech/sparql-engine": ["@wazootech/sparql-engine@0.5.19", "", { "dependencies": { "@rdfjs/types": "^2.0.1" } }, "sha512-qieGqgZguvxNCU2OtrRJpPJPBBhN7p2898wzay6VllaLhsMQwB2uAZ27sY99R0ZwKPDScsrIIzbmxKmJJSzm1g=="],
 
-    "@wazootech/worlds-client": ["@wazootech/worlds-client@0.8.7", "", {}, "sha512-Jnjndz/taVh7pcAoT55gcNKe7WMjd9E1mhhVWjF1VoCJFtJhzYJrBOMkRWie12qeozfoJY/DgavS28oMSKkRKQ=="],
+    "@wazootech/tools": ["@wazootech/tools@0.16.12", "", { "dependencies": { "@wazootech/sparql-engine": "^0.5.19", "@wazootech/worlds-sdk": "0.16.12", "ai": "^7.0.93", "zod": "^4.5.4" } }, "sha512-M3XvD1SlDZBovd35Aqk4nGR5/d+V9e4MuHy5jvrSR0zlUyLVApjawRDZxZtmT/41kFt7j9JeO5m7tmeXMnDRNA=="],
 
-    "@wazootech/worlds-sdk": ["@wazootech/worlds-sdk@0.16.3", "", { "dependencies": { "@rdfjs/types": "^2.0.1", "@wazootech/sparql-engine": "^0.5.19", "@wazootech/worlds-client": "^0.8.7", "ai": "^7.0.0", "fast-check": "4.11.0", "n3": "^2.0.3", "rdf-validate-shacl": "0.7.0", "re2js": "2.10.0", "zod": "^3.25.76 || ^4.1.8" }, "peerDependencies": { "@tensorflow/tfjs": "^4.22.0", "@tensorflow/tfjs-backend-wasm": "^4.22.0", "@tensorflow/tfjs-core": "^4.22.0" }, "optionalPeers": ["@tensorflow/tfjs", "@tensorflow/tfjs-backend-wasm", "@tensorflow/tfjs-core"] }, "sha512-Vxxm6tZEp4kPm0pH7dU6TdUJmRD2swzixV+mgwaGojKH/3WnAwq6JCsjQUV362WHqHxiVGaoluoJ2tWhXPQCwQ=="],
+    "@wazootech/worlds-client": ["@wazootech/worlds-client@0.9.0", "", {}, "sha512-MEXWeB0+/+v4qlaZas/dfKlIkw/Udo1qvG89QhhycPQ/vaz8tsASf7TnqfBQT5TjRElzT6ECZYtZq3AIQJPFDw=="],
 
-    "@wazootech/worlds-sqlite": ["@wazootech/worlds-sqlite@0.16.3", "", { "dependencies": { "@langchain/core": "^1.0.0", "@langchain/textsplitters": "^1.0.1", "@rdfjs/types": "^2.0.1", "@wazootech/sparql-engine": "^0.5.19", "@wazootech/worlds-sdk": "0.16.3", "sqlite-vec": "^0.1.9" } }, "sha512-WV1+4OtobJb+LWatSPzCwXroPW5NUYjepxlf6g1tvrB4P2RsjxdLbUVXwiUN6aSz0RrU3PqrhNtl0ilKNk8xKQ=="],
+    "@wazootech/worlds-sdk": ["@wazootech/worlds-sdk@0.16.12", "", { "dependencies": { "@rdfjs/types": "^2.0.1", "@wazootech/sparql-engine": "^0.5.19", "@wazootech/worlds-client": "^0.9.0", "ai": "^7.0.0", "fast-check": "4.11.1", "n3": "^2.0.3", "rdf-validate-shacl": "0.7.0", "re2js": "2.11.0", "zod": "^3.25.76 || ^4.1.8" }, "peerDependencies": { "@tensorflow/tfjs": "^4.22.0", "@tensorflow/tfjs-backend-wasm": "^4.22.0", "@tensorflow/tfjs-core": "^4.22.0" }, "optionalPeers": ["@tensorflow/tfjs", "@tensorflow/tfjs-backend-wasm", "@tensorflow/tfjs-core"] }, "sha512-9Ux1NwaMRXm3Dx9Q5Vhe90XOkxOZKpANaxJ7ua5a9Nme1VSaiYJj+i3YHV4K9j2zAHcjfu+9rsC3zJ7IjtQT1Q=="],
+
+    "@wazootech/worlds-sqlite": ["@wazootech/worlds-sqlite@0.16.12", "", { "dependencies": { "@langchain/core": "^1.0.0", "@langchain/textsplitters": "^1.0.1", "@rdfjs/types": "^2.0.1", "@wazootech/sparql-engine": "^0.5.19", "@wazootech/worlds-sdk": "0.16.12", "sqlite-vec": "^0.1.9" } }, "sha512-THSkP5bL2CD1mTe6e5vljHl0TcSfOo0pcwaVTl8FiUSOn5/Y8T0t3gQIkUuDRXnQYWaAPfjiYasdAu03aazEmw=="],
 
     "@webgpu/types": ["@webgpu/types@0.1.38", "", {}, "sha512-7LrhVKz2PRh+DD7+S+PVaFd5HxaWQvoMqBbsV9fNJO1pjUs1P8bM2vQVNfk+3URTqbuTI7gkXi0rfsN0IadoBA=="],
 
@@ -183,7 +187,7 @@
 
     "eventsource-parser": ["eventsource-parser@3.1.1", "", {}, "sha512-EKN1vKAMcZ8MlYMpaNuxN6R9yakzH6uajHcHVTqWJzvu5pWw9DyhbP35HH8MVBQ+dZjAfDxk+A8NiR9KWaXiyQ=="],
 
-    "fast-check": ["fast-check@4.11.0", "", { "dependencies": { "pure-rand": "^8.0.0" } }, "sha512-V4Uc238rhQOdQlc+Gz7JG6SGBtrWnWL8d/6RyiBeCMcNKMhF6DZ0KkAVHJSyNV5r4lA0PmIpZ6iRpTVoz4qjoA=="],
+    "fast-check": ["fast-check@4.11.1", "", { "dependencies": { "pure-rand": "^8.0.0" } }, "sha512-Kj5b8mS4aSm19XLX0jMewF+uixh57G8Uw2kE5vhjXETUuJzAQ6r3j3c3intUplKjbw4q8nq9UkBHeSHw4gw5tA=="],
 
     "fast-sha256": ["fast-sha256@1.3.0", "", {}, "sha512-n11RGP/lrWEFI/bWdygLxhI+pVeo1ZYIVwvvPkW7azl/rOy+F3HYRZ2K5zeE9mmkhQppyv9sQFx0JM9UabnpPQ=="],
 
@@ -257,7 +261,7 @@
 
     "rdf-validate-shacl": ["rdf-validate-shacl@0.7.0", "", { "dependencies": { "@rdfjs/data-model": "^2.1.0", "@rdfjs/dataset": "^2.0.2", "@rdfjs/environment": "^1.0.0", "@rdfjs/namespace": "^2.0.1", "@rdfjs/term-map": "^2.0.2", "@rdfjs/term-set": "^2.0.3", "@rdfjs/types": "1 - 2", "@vocabulary/sh": "^2.1.0", "clownface": "^2.0.3", "debug": "^4.3.2", "rdf-dataset-ext": "^1.1.0", "rdf-literal": "^2.0.0", "rdf-validate-datatype": "^0.3" } }, "sha512-PaQ05kpGEIP96H513Y0ZcVplrI/BqYsvzUHgQT/BPmCLy/rfTaHvCGfvY2etEDGEIuEo4baDXtBw8czKjBbEDA=="],
 
-    "re2js": ["re2js@2.10.0", "", {}, "sha512-/P6FNnLbHjXJMRF1dPoZoVTyHvFcuVhbDpzml9DPMlbeErYlZ18GueAaG9GhYhAm/9AN7i7Y6crmDrLX0DeJ4Q=="],
+    "re2js": ["re2js@2.11.0", "", {}, "sha512-AUEYOZh80ndDTsO4lge/I158J/3DPdBMyl1Al7v01bRbLfbrmTAYY+QzJaNNhNosEyyl0JsPw6aXL/TOCrru0Q=="],
 
     "readable-stream": ["readable-stream@4.8.0", "", { "dependencies": { "abort-controller": "^3.0.0", "buffer": "^6.0.3", "events": "^3.3.0", "process": "^0.11.10", "string_decoder": "^1.3.0" } }, "sha512-2jhTTU3Eilp/2DMT71gbcoqC35eQHasMJH0RHkYxwlxIv3+FR6Y5xAFZIwEGLxKkjZYEFlsiMNIdwUqjK2lLHQ=="],
 

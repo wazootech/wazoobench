@@ -6,6 +6,7 @@ import { afterAll, describe, expect, test } from "bun:test"
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
+import { buildWorld } from "@/train-world"
 
 const RUNNER = path.join(import.meta.dir, "..", "..", "src", "harness", "runner.ts")
 /** LEAK is a fake key-shaped env line, built at runtime so secret scanners don't flag the test itself. */
@@ -73,7 +74,7 @@ afterAll(() => {
 })
 
 /** runRunner writes a one-check task spec, runs the CLI, and returns its exit code and result. */
-async function runRunner(provider: string, apiBase: string, env: Record<string, string>) {
+async function runRunner(provider: string, apiBase: string, env: Record<string, string>, memory?: string) {
   const dir = mkdtempSync(path.join(tmpdir(), "wb-e2e-"))
   const task = path.join(dir, "t9999-hello.json")
   const spec = {
@@ -87,7 +88,8 @@ async function runRunner(provider: string, apiBase: string, env: Record<string, 
     "--task",
     task,
     "--arm",
-    "control",
+    memory ? "memory" : "control",
+    ...(memory ? ["--memory", memory] : []),
     "--workdir",
     path.join(dir, "wd"),
     "--out",
@@ -130,6 +132,32 @@ describe("runner CLI", () => {
     expect(result).toMatchObject({ passed: true, provider: "claude", model: "claude-opus-5-5", effort: "high" })
     expect(JSON.stringify(result)).not.toContain("x".repeat(24))
     expect(claudeRequests[0]).toMatchObject({ output_config: { effort: "high" }, cache_control: { type: "ephemeral" } })
+  })
+
+  /** worldWith builds a world with one claim, from the given run. */
+  async function worldWith(trajId: string): Promise<string> {
+    const db = path.join(mkdtempSync(path.join(tmpdir(), "wb-e2e-world-")), "world.db")
+    const run = { trajId, path: "", outcome: "PASS", eventCount: 1, lineCount: 1 }
+    const claim = { type: "fact", subject: "s", claimText: "c", speaker: "user", turn: 1, outcome: "PASS" } as const
+    await buildWorld({ claims: [{ ...claim, id: "urn:c", trajId, extractor: "fallback" }], trajectories: [run] }, db)
+    return db
+  }
+
+  test("memory arm: the model is offered the Worlds tools", async () => {
+    claudeRequests.length = 0
+    const base = anthropic.url.href.replace(/\/$/, "")
+    const { code, result } = await runRunner("claude", base, { ANTHROPIC_API_KEY: "k" }, await worldWith("t0001"))
+    expect([code, result.arm, result.memory_calls]).toEqual([0, "memory", []])
+    const offered = claudeRequests[0]!.tools as { name: string }[]
+    expect(offered.map((t) => t.name)).toEqual(["bash", "searchWorld", "executeSparql"])
+  })
+
+  test("memory arm: a world that holds the task's own run stops before any call", async () => {
+    claudeRequests.length = 0
+    const base = anthropic.url.href.replace(/\/$/, "")
+    const { code, stderr } = await runRunner("claude", base, { ANTHROPIC_API_KEY: "k" }, await worldWith("t9999"))
+    expect([code, claudeRequests.length]).toEqual([2, 0])
+    expect(stderr).toContain("the task under test")
   })
 
   test("deepseek without a key exits 2 before any call", async () => {

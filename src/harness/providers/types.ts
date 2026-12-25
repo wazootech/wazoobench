@@ -2,12 +2,22 @@
  * The provider contract for the task-agent loop.
  *
  * The loop is provider-neutral: it asks a provider for one model turn, runs
- * the bash calls that turn asks for, and hands the results back. Each
+ * the tool calls that turn asks for, and hands the results back. Each
  * provider owns its own transcript, because the wire formats differ
  * (DeepSeek's OpenAI-compatible chat completions vs. Anthropic's Messages API).
  */
 
-/** ToolCall is one bash call the model asked for. */
+/** ToolSpec describes a tool to the model. */
+export interface ToolSpec {
+  name: string
+  description: string
+  /** JSON Schema of the tool's input. */
+  inputSchema: Record<string, unknown>
+  /** Asks the vendor to enforce the schema, where it can. */
+  strict?: boolean
+}
+
+/** ToolCall is one tool call the model asked for. */
 export interface ToolCall {
   id: string
   name: string
@@ -47,11 +57,11 @@ export interface Preflight {
 export interface Provider {
   readonly name: string
   readonly model: string
-  /** start resets the transcript to the system prompt and the task instruction. */
-  start(system: string, instruction: string): void
+  /** start resets the transcript to the system prompt and the task instruction, and sets the tools. */
+  start(system: string, instruction: string, tools: ToolSpec[]): void
   /** step asks the model for one turn and appends it to the transcript. */
   step(): Promise<Turn>
-  /** addToolResults appends the bash results for the last turn's calls. */
+  /** addToolResults appends the tool results for the last turn's calls. */
   addToolResults(results: ToolResult[]): void
   /** preflight checks, before any paid call, that the account can afford a run. */
   preflight(): Promise<Preflight>

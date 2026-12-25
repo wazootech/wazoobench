@@ -39,9 +39,9 @@ The two are complementary, not competing.
 
 - [x] Name + repo
 - [x] Stratified split (train/held-out) from the v1.1 corpus lineage (`docs/data-split.json` in wazoobench-data, seed 20261101)
-- [x] Train-only memory regeneration (zero tokens; `/tmp/train-only-mem`, regenerable per the split doc)
+- [x] Train-only world (zero tokens; `bun run world`)
 - [x] Held-out task shortlist with dependency tags; v2 curation: 19 tasks, 3 unverifiable FAILs replaced by t0188 + t0611
-- [x] Runner (agent loop + bash tool, seeded memory, both arms) — `src/harness/runner.ts`, provider-neutral loop in-process (`src/harness/providers/`: DeepSeek or Claude)
+- [x] Runner (agent loop + bash tool, both arms; the memory arm also gets the Worlds tools) — `src/harness/runner.ts`, provider-neutral loop in-process (`src/harness/providers/`: DeepSeek or Claude)
 - [x] Scorer (pass@1 delta, turn/token cost, per-tag breakdown) — `src/harness/eval.ts`
 - [x] Both-ways verifier checks on the swapped tasks (t0188, t0611) — `src/harness/naive-baseline.ts`, `docs/naive-baseline-report.json` in wazoobench-data
 
@@ -61,12 +61,13 @@ claims, recorded solutions or run transcripts.
 
 ```sh
 bun install                     # once after cloning; node_modules is not in Git
+bun run world                   # build the train-only world (no API spend)
 bun run eval:list               # what would run (no API spend)
 bun run eval                    # the first PAID eval: 3 READY tasks x 2 arms
 bun run eval:claude             # the same eval with Claude
 ```
 
-`bun run eval` maps to `bun run src/harness/eval.ts --memory /tmp/train-only-mem --model deepseek-v4-flash`;
+`bun run eval` maps to `bun run src/harness/eval.ts --model deepseek-v4-flash`;
 `bun run eval:claude` passes `--provider claude` instead (default model `claude-opus-5-5`, effort `high`;
 change them with `--model` and `--effort`). Claude credentials: `ant auth login`, or set `ANTHROPIC_API_KEY`.
 READY tasks (locally verifiable without the task container): **t0505** (Word2Vec
@@ -77,11 +78,25 @@ is recorded as skipped — never faked.
 
 Each task gets: a provider pre-flight (DeepSeek: abort under $1.00 remaining;
 Claude has no balance endpoint, so the token ceiling is its guard),
-memory seeded by copying the folder into the workdir (`MEMORY.md` at the top,
-read into the system prompt), max 30 turns, and a 400k-token ceiling per task (breach aborts with
+max 30 turns, and a 400k-token ceiling per task (breach aborts with
 `status=budget-aborted`). Results land in `docs/runs/<date>-eval/`
 (`results.json` + `report.md`: pass@1 by arm, delta, by-family, by-tag,
-per-task turns/tokens).
+per-task turns, tokens and memory queries).
+
+### How the agent gets memory
+
+The memory arm measures the memory we ship. Its agent gets `searchWorld` and
+`executeSparql` from [`@wazootech/tools`](https://www.npmjs.com/package/@wazootech/tools)
+over a world of facts from training runs only. The control arm gets neither. A
+run stops before any paid call if the world holds facts from its own task.
+
+By default, search uses the built-in test embeddings, which match words more than
+meaning. For real embeddings, pass `--model-dir <dir>` to both `bun run world` and
+the eval, with the same model.
+
+Earlier runs gave the agent memory as files or as text in its prompt, and used a
+different system prompt, so don't compare their scores with new ones. That code is
+in the Git history at `69455ee`.
 
 ## Labeling merge pairs
 

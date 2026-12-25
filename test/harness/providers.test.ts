@@ -7,6 +7,7 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import type Anthropic from "@anthropic-ai/sdk"
 import { runAgent } from "@/harness/agent-loop"
+import { bashTool } from "@/harness/agent-tools"
 import { DEFAULT_COMPLETION_MARKER } from "@/harness/prompts"
 import { ClaudeProvider, type MessagesClient } from "@/harness/providers/claude"
 import { DeepSeekProvider } from "@/harness/providers/deepseek"
@@ -37,6 +38,8 @@ function fakeFetch(bodies: object[], seen: unknown[] = []): typeof fetch {
 
 type Block = Record<string, unknown>
 
+const TOOLS = [bashTool(".")]
+
 /** claudeClient fakes messages.create, snapshotting each request. */
 function claudeClient(replies: { content: Block[]; stop: string; cacheRead?: number }[]) {
   const requests: Anthropic.MessageCreateParamsNonStreaming[] = []
@@ -63,7 +66,7 @@ const toolUse = (id: string, command: string): Block => ({ type: "tool_use", id,
 describe("DeepSeekProvider", () => {
   test("keeps the OpenAI transcript shape", async () => {
     const p = new DeepSeekProvider({ apiKey: "k", fetchFn: fakeFetch([deepseekReply("", [["c1", "ls"]])]) })
-    p.start("sys", "do it")
+    p.start("sys", "do it", TOOLS)
     const turn = await p.step()
     expect(turn.calls).toEqual([{ id: "c1", name: "bash", arguments: { command: "ls" } }])
     expect(turn.usage).toEqual({ input_tokens: 10, cached_input_tokens: 4, output_tokens: 5 })
@@ -79,7 +82,7 @@ describe("DeepSeekProvider", () => {
         ? new Response("busy", { status: 503 })
         : new Response("bad", { status: 400 })) as unknown as typeof fetch
     const p = new DeepSeekProvider({ apiKey: "k", fetchFn: flaky, backoffMs: 1 })
-    p.start("sys", "x")
+    p.start("sys", "x", TOOLS)
     await expect(p.step()).rejects.toThrow("HTTP 400")
     expect(calls).toBe(2)
   })
@@ -102,7 +105,7 @@ describe("ClaudeProvider", () => {
       { content: [{ type: "text", text: "done" }], stop: "end_turn" },
     ])
     const p = new ClaudeProvider({ client, effort: "medium" })
-    p.start("sys", "do it")
+    p.start("sys", "do it", TOOLS)
     const turn = await p.step()
     expect(turn.calls).toEqual([{ id: "tu1", name: "bash", arguments: { command: "ls" } }])
     expect(turn.usage).toEqual({ input_tokens: 110, cached_input_tokens: 100, output_tokens: 5 })
@@ -126,7 +129,7 @@ describe("ClaudeProvider", () => {
   test("a refusal runs no tools", async () => {
     const { client } = claudeClient([{ content: [toolUse("tu1", "rm -rf /")], stop: "refusal" }])
     const p = new ClaudeProvider({ client })
-    p.start("sys", "x")
+    p.start("sys", "x", TOOLS)
     const turn = await p.step()
     expect([turn.calls, turn.stop]).toEqual([[], "refusal"])
   })
@@ -137,7 +140,6 @@ describe("ClaudeProvider", () => {
 })
 
 describe("runAgent", () => {
-  const opts = { memoryDir: null, memoryMode: "folder" as const, memorySource: null, familyId: "unassigned" }
   const workdir = () => mkdtempSync(path.join(tmpdir(), "wb-loop-"))
 
   test("stops on the marker in a command, not in output", async () => {
@@ -145,7 +147,7 @@ describe("runAgent", () => {
       { content: [toolUse("a", `echo "x ${DEFAULT_COMPLETION_MARKER.slice(0, 8)}"`)], stop: "tool_use" },
       { content: [toolUse("b", `echo ${DEFAULT_COMPLETION_MARKER}`)], stop: "tool_use" },
     ])
-    const run = await runAgent("task", workdir(), new ClaudeProvider({ client }), opts)
+    const run = await runAgent("task", workdir(), new ClaudeProvider({ client }), {})
     expect([run.stop_reason, run.provider, run.model]).toEqual(["completion-marker", "claude", "claude-opus-5-5"])
     expect(run.bash_outputs.map((b) => b.output.trim())).toEqual([
       `x ${DEFAULT_COMPLETION_MARKER.slice(0, 8)}`,
@@ -160,16 +162,15 @@ describe("runAgent", () => {
       "t",
       workdir(),
       ds([deepseekReply("", [["c1", "echo x"]]), deepseekReply("all done")]),
-      opts,
+      {},
     )
     expect([run.stop_reason, run.final_message]).toEqual(["final-answer", "all done"])
     run = await runAgent("t", workdir(), ds([deepseekReply("", [["c1", "echo x"]], 1000)]), {
-      ...opts,
       tokenCeiling: 500,
     })
     expect([run.status, run.stop_reason]).toEqual(["budget-aborted", "token-ceiling"])
     const { client } = claudeClient([{ content: [{ type: "text", text: "no" }], stop: "refusal" }])
-    run = await runAgent("t", workdir(), new ClaudeProvider({ client }), opts)
+    run = await runAgent("t", workdir(), new ClaudeProvider({ client }), {})
     expect(run.stop_reason).toBe("refusal")
   })
 })

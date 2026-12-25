@@ -3,7 +3,7 @@
  * chat-completions endpoint, plus the $1.00 balance pre-flight.
  */
 import { balancePreflight } from "./deepseek-balance"
-import { type ChatMessage, type ChatResponse, parseToolCalls, RETRYABLE, TOOLS } from "./deepseek-wire"
+import { type ChatMessage, type ChatResponse, functionTool, parseToolCalls, RETRYABLE } from "./deepseek-wire"
 import {
   emptyUsage,
   toolResultText,
@@ -11,6 +11,7 @@ import {
   type Provider,
   type ToolCall,
   type ToolResult,
+  type ToolSpec,
   type Turn,
 } from "./types"
 
@@ -37,6 +38,7 @@ export class DeepSeekProvider implements Provider {
   private readonly fetchFn: typeof fetch
   private readonly backoffMs: number
   private messages: ChatMessage[] = []
+  private tools: object[] = []
 
   constructor(opts: DeepSeekOptions) {
     this.model = opts.model ?? "deepseek-v4-flash"
@@ -46,7 +48,8 @@ export class DeepSeekProvider implements Provider {
     this.backoffMs = opts.backoffMs ?? 2000
   }
 
-  start(system: string, instruction: string): void {
+  start(system: string, instruction: string, tools: ToolSpec[]): void {
+    this.tools = tools.map(functionTool)
     this.messages = [
       { role: "system", content: system },
       { role: "user", content: instruction },
@@ -54,7 +57,7 @@ export class DeepSeekProvider implements Provider {
   }
 
   async step(): Promise<Turn> {
-    const data = await this.chat({ model: this.model, messages: this.messages, tools: TOOLS })
+    const data = await this.chat({ model: this.model, messages: this.messages, tools: this.tools })
     const message = data.choices?.[0]?.message ?? {}
     const counts = data.usage ?? {}
     const usage = emptyUsage()

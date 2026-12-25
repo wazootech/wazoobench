@@ -4,7 +4,6 @@
 import { existsSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs"
 import path from "node:path"
 import type { TaskResult } from "./eval-report"
-import type { MemoryMode } from "./memory-modes"
 import type { Effort } from "./providers/claude"
 import type { ProviderName } from "./providers"
 import { runShell } from "./shell"
@@ -49,7 +48,7 @@ export interface TaskRun {
   effort: Effort
   maxTurns: number
   tokenCeiling: number
-  memoryMode: MemoryMode
+  modelDir?: string
 }
 
 function runnerArgs(spec: TaskSpec, t: TaskRun): string[] {
@@ -67,7 +66,7 @@ function runnerArgs(spec: TaskSpec, t: TaskRun): string[] {
   if (t.model) args.push("--model", t.model)
   if (t.memory !== null) {
     args.push("--memory", t.memory)
-    if (t.memoryMode !== "folder") args.push("--memory-mode", t.memoryMode)
+    if (t.modelDir) args.push("--model-dir", t.modelDir)
   }
   return args
 }
@@ -93,7 +92,6 @@ export function runTask(spec: TaskSpec, t: TaskRun): TaskResult & Record<string,
       tokens: {},
       seconds: 0,
       checks: [],
-      memoryUsed: t.arm === "memory",
     }
   }
   return JSON.parse(readFileSync(t.out, "utf8")) as TaskResult & Record<string, unknown>

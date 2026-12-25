@@ -1,26 +1,18 @@
 /**
  * DeepSeek's OpenAI-compatible chat-completions wire format.
  */
-import type { ToolCall } from "./types"
+import type { ToolCall, ToolSpec } from "./types"
 
 /** RETRYABLE are HTTP statuses worth retrying. */
 export const RETRYABLE = new Set([429, 500, 502, 503, 504])
 
-/** TOOLS declares the bash tool in OpenAI function format. */
-export const TOOLS = [
-  {
+/** functionTool puts a tool in OpenAI function format. */
+export function functionTool(tool: ToolSpec): object {
+  return {
     type: "function",
-    function: {
-      name: "bash",
-      description: "Run a shell command inside the task container.",
-      parameters: {
-        type: "object",
-        properties: { command: { type: "string", description: "The shell command to run." } },
-        required: ["command"],
-      },
-    },
-  },
-]
+    function: { name: tool.name, description: tool.description, parameters: tool.inputSchema },
+  }
+}
 
 /** ChatMessage is one OpenAI-style message in the DeepSeek transcript. */
 export interface ChatMessage {
