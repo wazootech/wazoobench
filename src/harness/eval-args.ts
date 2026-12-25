@@ -2,8 +2,8 @@
  * Command-line options for the eval.
  */
 import { parseArgs } from "node:util"
+import { DEFAULT_WORLD } from "../train-world"
 import { DEFAULT_TOKEN_CEILING } from "./agent-loop"
-import type { MemoryMode } from "./memory-modes"
 import { EFFORTS, type Effort } from "./providers/claude"
 import { isProviderName, type ProviderName } from "./providers"
 
@@ -16,11 +16,12 @@ export interface EvalArgs {
   arms: 1 | 2
   /** Comma-separated spec files or ids to run (default: the READY set). */
   tasks?: string
-  /** Shared train-only memory folder (regenerate per docs/data-split.json in wazoobench-data if missing). */
+  /** The train-only world's database file (build it with `bun run world`). */
   memory: string
+  /** The embedding model the world was built with, if not the built-in one. */
+  modelDir?: string
   maxTurns: number
   tokenCeiling: number
-  memoryMode: MemoryMode
   /** Print the READY/blocked split and exit (no API spend). */
   list: boolean
 }
@@ -36,18 +37,16 @@ export function parseEvalArgs(argv: string[]): EvalArgs {
       effort: { type: "string", default: "high" },
       arms: { type: "string", default: "2" },
       tasks: { type: "string" },
-      memory: { type: "string", default: "/tmp/train-only-mem" },
+      memory: { type: "string", default: DEFAULT_WORLD },
       "max-turns": { type: "string", default: "30" },
       "token-ceiling": { type: "string", default: String(DEFAULT_TOKEN_CEILING) },
-      "memory-mode": { type: "string", default: "folder" },
+      "model-dir": { type: "string" },
       list: { type: "boolean", default: false },
     },
   })
   if (!isProviderName(v.provider!)) throw new Error("--provider must be deepseek or claude")
   if (!(EFFORTS as string[]).includes(v.effort!)) throw new Error(`--effort must be one of ${EFFORTS.join(", ")}`)
   if (v.arms !== "1" && v.arms !== "2") throw new Error("--arms must be 1 or 2")
-  if (!["folder", "family", "inline"].includes(v["memory-mode"]!))
-    throw new Error("--memory-mode must be folder, family or inline")
   return {
     provider: v.provider,
     model: v.model,
@@ -55,9 +54,9 @@ export function parseEvalArgs(argv: string[]): EvalArgs {
     arms: v.arms === "1" ? 1 : 2,
     tasks: v.tasks,
     memory: v.memory!,
+    modelDir: v["model-dir"],
     maxTurns: Number(v["max-turns"]),
     tokenCeiling: Number(v["token-ceiling"]),
-    memoryMode: v["memory-mode"] as MemoryMode,
     list: v.list ?? false,
   }
 }

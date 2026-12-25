@@ -2,8 +2,9 @@
   "name": "wazoobench",
   "private": true,
   "scripts": {
-    "eval": "bun run src/harness/eval.ts --memory /tmp/train-only-mem --model deepseek-v4-flash",
-    "eval:claude": "bun run src/harness/eval.ts --memory /tmp/train-only-mem --provider claude",
+    "world": "bun run src/train-world.ts",
+    "eval": "bun run src/harness/eval.ts --model deepseek-v4-flash",
+    "eval:claude": "bun run src/harness/eval.ts --provider claude",
     "eval:list": "bun run src/harness/eval.ts --list",
     "baseline": "bun run src/harness/naive-baseline.ts",
     "memory": "bun run src/memory-index.ts",
@@ -15,8 +16,10 @@
     "@tensorflow/tfjs": "^4.22.0",
     "@tensorflow/tfjs-backend-wasm": "^4.22.0",
     "@tensorflow/tfjs-core": "^4.22.0",
-    "@wazootech/worlds-sdk": "^0.16.0",
-    "@wazootech/worlds-sqlite": "^0.16.0"
+    "@wazootech/tools": "^0.16.12",
+    "@wazootech/worlds-sdk": "^0.16.12",
+    "@wazootech/worlds-sqlite": "^0.16.12",
+    "ai": "^7.0.93"
   },
   "devDependencies": {
     "@types/bun": "^1.2.14",

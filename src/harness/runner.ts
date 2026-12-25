@@ -3,7 +3,7 @@
  * wazoobench runner: single-task evaluator for one agent run (DeepSeek or Claude).
  *
  * 1. Runs the provider's pre-flight (DeepSeek: aborts below $1.00 remaining).
- * 2. Clones the task repo and delivers memory per --memory-mode.
+ * 2. Clones the task repo and, in the memory arm, opens the train-only world.
  * 3. Runs the agent loop in-process (bash tool, completion marker, max turns,
  *    a per-task token ceiling; a breach aborts with status=budget-aborted).
  * 4. Runs the spec's verifier, then writes the result JSON, secrets scrubbed.
@@ -11,17 +11,18 @@
  * Paid API calls happen ONLY when this runs; tests and verifiers cost nothing.
  *
  * Usage: bun run src/harness/runner.ts --task <data>/tasks/<spec>.json --arm memory|control
- *          --workdir <dir> --out <result.json> [--memory <dir>] [--provider deepseek|claude] ...
+ *          --workdir <dir> --out <result.json> [--memory <world.db>] [--provider deepseek|claude] ...
  */
 import { mkdirSync } from "node:fs"
 import path from "node:path"
 import { runAgent } from "./agent-loop"
-import { resolveFamilyId } from "./memory-modes"
+import { type AgentTool, recallTools } from "./agent-tools"
 import { makeProvider, PROVIDER_KEY_ENV, PROVIDER_KEY_REQUIRED } from "./providers"
 import { parseRunnerArgs, type RunnerArgs } from "./runner-args"
-import { setupMemory, setupRepo } from "./runner-setup"
+import { setupRepo } from "./runner-setup"
 import { type RunOutcome, verifyAndWrite } from "./runner-result"
 import { readSpec } from "./task-spec"
+import { openWorld } from "./world-memory"
 
 function fail(message: string, code: number): number {
   console.error(`runner: ${message}`)
@@ -50,6 +51,14 @@ export async function main(argv: string[]): Promise<number> {
   })
 
   const spec = readSpec(args.task)
+  let memoryTools: AgentTool[] = []
+  if (args.arm === "memory") {
+    try {
+      memoryTools = await recallTools(await openWorld(args.memory!, spec.trajId, args.modelDir))
+    } catch (err) {
+      return fail(err instanceof Error ? err.message : String(err), 2)
+    }
+  }
   const workdir = path.resolve(args.workdir)
   mkdirSync(workdir, { recursive: true })
   try {
@@ -60,9 +69,6 @@ export async function main(argv: string[]): Promise<number> {
   }
   const repoError = setupRepo(spec, workdir)
   if (repoError) return fail(repoError, 2)
-  const source = args.arm === "memory" ? args.memory : null
-  const memory = setupMemory(source, workdir, args.memoryMode, spec)
-  if (memory.error) return fail(memory.error, 2)
 
   // wazoobench#6: a spec may pin its own ceiling; the flag is the default for specs that don't.
   const tokenCeiling = spec.tokenCeiling || args.tokenCeiling
@@ -72,11 +78,7 @@ export async function main(argv: string[]): Promise<number> {
   let run: RunOutcome
   try {
     run = await runAgent(spec.prompt, workdir, provider, {
-      memoryDir: memory.memoryDir,
-      memoryMode: args.memoryMode,
-      memorySource: args.memory,
-      familyId: resolveFamilyId(spec),
-      memoryStats: memory.memoryStats,
+      memoryTools,
       maxTurns: args.maxTurns,
       tokenCeiling,
     })
@@ -85,7 +87,7 @@ export async function main(argv: string[]): Promise<number> {
     run = { status: "agent-error", final_message: "", bash_outputs: [], steps: [], turns: 0, error: String(err) }
   }
   const seconds = Math.round((performance.now() - started) / 100) / 10
-  verifyAndWrite({ args, spec, workdir, run, seconds, memoryUsed: memory.memoryUsed, provider })
+  verifyAndWrite({ args, spec, workdir, run, seconds, provider })
   return 0
 }
 

@@ -3,7 +3,6 @@
  */
 import { parseArgs } from "node:util"
 import { DEFAULT_TOKEN_CEILING } from "./agent-loop"
-import type { MemoryMode } from "./memory-modes"
 import { EFFORTS, type Effort } from "./providers/claude"
 import { isProviderName, type ProviderName } from "./providers"
 
@@ -11,7 +10,10 @@ import { isProviderName, type ProviderName } from "./providers"
 export interface RunnerArgs {
   task: string
   arm: "memory" | "control"
+  /** The train-only world's database file. */
   memory: string | null
+  /** The embedding model the world was built with, if not the built-in one. */
+  modelDir?: string
   workdir: string
   provider: ProviderName
   model?: string
@@ -22,10 +24,7 @@ export interface RunnerArgs {
   apiBase?: string
   /** Env var holding the API key; defaults to the provider's. */
   keyEnv?: string
-  memoryMode: MemoryMode
 }
-
-const MODES: MemoryMode[] = ["folder", "family", "inline"]
 
 function oneOf<T extends string>(flag: string, value: string, allowed: readonly T[]): T {
   if (!(allowed as readonly string[]).includes(value)) throw new Error(`--${flag} must be one of ${allowed.join(", ")}`)
@@ -50,7 +49,7 @@ export function parseRunnerArgs(argv: string[]): RunnerArgs {
       "token-ceiling": { type: "string", default: String(DEFAULT_TOKEN_CEILING) },
       "api-base": { type: "string" },
       env: { type: "string" },
-      "memory-mode": { type: "string", default: "folder" },
+      "model-dir": { type: "string" },
     },
   })
   for (const flag of ["task", "arm", "workdir", "out"] as const) {
@@ -61,6 +60,7 @@ export function parseRunnerArgs(argv: string[]): RunnerArgs {
     task: v.task!,
     arm: oneOf("arm", v.arm!, ["memory", "control"] as const),
     memory: v.memory ?? null,
+    modelDir: v["model-dir"],
     workdir: v.workdir!,
     provider: v.provider,
     model: v.model,
@@ -70,6 +70,5 @@ export function parseRunnerArgs(argv: string[]): RunnerArgs {
     tokenCeiling: Number(v["token-ceiling"]),
     apiBase: v["api-base"],
     keyEnv: v.env,
-    memoryMode: oneOf("memory-mode", v["memory-mode"]!, MODES),
   }
 }

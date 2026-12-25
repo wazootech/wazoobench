@@ -1,48 +1,42 @@
 /**
- * The task agent's prompts and the memory-folder contract it reads.
+ * The task agent's prompts. The arms differ only by MEMORY_PROMPT and the recall tools.
  */
-import { existsSync, lstatSync, readFileSync } from "node:fs"
-import path from "node:path"
-
-/** ENTRY_FILE is the memory folder's entry point, read into the system prompt. */
-export const ENTRY_FILE = "MEMORY.md"
+import { SCHEMA, PROV, WAZOO } from "../ontology"
 
 /** DEFAULT_COMPLETION_MARKER is the benchmark's "I'm done" string; the agent echoes it to finish. */
 export const DEFAULT_COMPLETION_MARKER = "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
 
-/** systemPrompt is the generic task-agent instruction, pointing at the memory folder. */
-export function systemPrompt(memory: string, entry: string): string {
-  return `You are a general task-solving agent working inside a Linux sandbox with a shell.
+/** TASK_PROMPT is the instruction both arms get. */
+export const TASK_PROMPT = `You are a general task-solving agent working inside a Linux sandbox with a shell.
 
 Solve the task given in the user message. Write and run code, inspect files, and
 use whatever is installed in the container. Work step by step until the task is
 done.
 
-A memory folder written by another agent is mounted at ${memory}. It contains
-lessons and rules distilled from similar past tasks. Read it before starting
-(the entry point is ${entry}) and follow any rule in it that applies to this
-task. The entry point's index points at the other files; open any of them with
-your shell when its description looks relevant.
+The \`bash\` tool runs a shell command and returns stdout, stderr and the exit
+code. Finish by ensuring the task's required artifacts exist on disk; the grader
+checks the filesystem, not your prose.`
 
-You have exactly one tool, \`bash\`: give it a shell command, it returns stdout,
-stderr and the exit code. Finish by ensuring the task's required artifacts
-exist on disk; the grader checks the filesystem, not your prose.`
-}
+/** MEMORY_PROMPT tells the memory arm what the world holds and how to query it. */
+export const MEMORY_PROMPT = `You also have memory: a knowledge graph of facts from similar past tasks. Search
+it before you start, and again when you get stuck. Follow what applies to this
+task, and ignore what doesn't.
 
-/** memoryPrompt tells the agent where the seeded memory folder lives. */
-export function memoryPrompt(memory: string, entry: string): string {
-  return `Memory folder: ${memory}\nEntry point: ${entry}\n(Its full text is included above.)`
-}
+- \`searchWorld\` finds facts by keyword or meaning.
+- \`executeSparql\` runs a read-only SPARQL query, for exact lookups.
 
-/** NO_MEMORY_PROMPT is the control arm's note: no memory folder. */
-export const NO_MEMORY_PROMPT = "No memory folder is mounted for this run."
+Each fact is a wazoo:Memory with schema:about (its subject), schema:text (the
+fact), schema:identifier (the past run it came from) and prov:wasDerivedFrom (the
+message). schema:actionStatus is schema:CompletedActionStatus when that run
+passed, and schema:FailedActionStatus when it failed.
 
-/** entryIndex is true when MEMORY.md exists at the top of the folder and is not empty. */
-export function entryIndex(memoryRoot: string): boolean {
-  const entry = path.join(memoryRoot, ENTRY_FILE)
-  if (!existsSync(entry)) return false
-  const stat = lstatSync(entry)
-  return stat.isFile() && !stat.isSymbolicLink() && readFileSync(entry, "utf8").trim() !== ""
+PREFIX schema: <${SCHEMA._iri}>
+PREFIX prov: <${PROV._iri}>
+PREFIX wazoo: <${WAZOO._iri}>`
+
+/** buildSystemPrompt is the system prompt for a run with or without memory. */
+export function buildSystemPrompt(hasMemory: boolean): string {
+  return hasMemory ? `${TASK_PROMPT}\n\n${MEMORY_PROMPT}` : TASK_PROMPT
 }
 
 /** hasCompletionMarker is true when the marker is set and appears in text. */

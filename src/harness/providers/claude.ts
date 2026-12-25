@@ -12,7 +12,7 @@
  * - No balance pre-flight exists for Claude; the per-task token ceiling is the guard.
  */
 import Anthropic from "@anthropic-ai/sdk"
-import { toolResultText, type Preflight, type Provider, type ToolResult, type Turn } from "./types"
+import { toolResultText, type Preflight, type Provider, type ToolResult, type ToolSpec, type Turn } from "./types"
 
 /** Effort is an Anthropic output_config.effort level. */
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max"
@@ -35,19 +35,14 @@ export interface ClaudeOptions {
   client?: MessagesClient
 }
 
-const TOOLS: Anthropic.Tool[] = [
-  {
-    name: "bash",
-    description: "Run a shell command inside the task container. Returns the exit code, then stdout and stderr.",
-    input_schema: {
-      type: "object",
-      properties: { command: { type: "string", description: "The shell command to run." } },
-      required: ["command"],
-      additionalProperties: false,
-    },
-    strict: true,
-  },
-]
+function claudeTool(tool: ToolSpec): Anthropic.Tool {
+  return {
+    name: tool.name,
+    description: tool.description,
+    input_schema: tool.inputSchema as Anthropic.Tool.InputSchema,
+    ...(tool.strict ? { strict: true } : {}),
+  }
+}
 
 /** ClaudeProvider drives a Claude model through the agent loop. */
 export class ClaudeProvider implements Provider {
@@ -56,6 +51,7 @@ export class ClaudeProvider implements Provider {
   readonly effort: Effort
   private readonly client: MessagesClient
   private system = ""
+  private tools: Anthropic.Tool[] = []
   private messages: Anthropic.MessageParam[] = []
 
   constructor(opts: ClaudeOptions = {}) {
@@ -69,8 +65,9 @@ export class ClaudeProvider implements Provider {
       })
   }
 
-  start(system: string, instruction: string): void {
+  start(system: string, instruction: string, tools: ToolSpec[]): void {
     this.system = system
+    this.tools = tools.map(claudeTool)
     this.messages = [{ role: "user", content: instruction }]
   }
 
@@ -79,7 +76,7 @@ export class ClaudeProvider implements Provider {
       model: this.model,
       max_tokens: 16_000,
       system: this.system,
-      tools: TOOLS,
+      tools: this.tools,
       messages: this.messages,
       output_config: { effort: this.effort },
       cache_control: { type: "ephemeral" },

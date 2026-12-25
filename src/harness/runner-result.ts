@@ -20,7 +20,6 @@ export interface ResultInputs {
   workdir: string
   run: RunOutcome
   seconds: number
-  memoryUsed: boolean
   provider: Provider
 }
 
@@ -52,8 +51,7 @@ export function verifyAndWrite(inputs: ResultInputs): void {
     turns: run.turns ?? 0,
     tokens: run.tokens ?? {},
     seconds: inputs.seconds,
-    memoryUsed: inputs.memoryUsed,
-    injection_chars: run.injection_chars ?? 0,
+    memory_calls: run.memory_calls ?? [],
     status: run.status,
     stop_reason: run.stop_reason ?? null,
     final_message: run.final_message ?? "",

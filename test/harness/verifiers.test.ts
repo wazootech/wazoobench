@@ -1,12 +1,10 @@
 /**
- * Verifiers, secret scrubbing and memory delivery modes (all offline).
+ * Verifiers and secret scrubbing (all offline).
  */
 import { describe, expect, test } from "bun:test"
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
-import { familySections, splitSections } from "@/harness/memory-modes"
-import { pruneMemoryFolder } from "@/harness/presenter"
 import { redactResult, redactSecrets } from "@/harness/secrets"
 import { parseContractOutput } from "@/harness/verifier-contract"
 import { artifactCheck, messageCheck, runChecks } from "@/harness/verifiers"
@@ -72,41 +70,5 @@ describe("secrets", () => {
       a: [{ b: "Bearer [REDACTED]" }],
       n: 3,
     })
-  })
-})
-
-describe("memory modes", () => {
-  const md = [
-    "# Memory",
-    "preamble",
-    "",
-    "## Repo work conventions",
-    "see skills/repo.md",
-    "",
-    "## Word2Vec pipeline builder",
-    "see skills/w2v.md",
-    "",
-    "## General working rules",
-    "be careful",
-  ].join("\n")
-
-  test("sections split in order and the family picks its section plus the general rules", () => {
-    expect([...splitSections(md).keys()]).toEqual([
-      "Repo work conventions",
-      "Word2Vec pipeline builder",
-      "General working rules",
-    ])
-    expect(familySections(md, "unassigned").map(([t]) => t)).toEqual(["Repo work conventions", "General working rules"])
-    expect(familySections(md, "nope").map(([t]) => t)).toEqual(["General working rules"])
-  })
-
-  test("family mode prunes MEMORY.md and unreferenced skills", () => {
-    const root = mkdtempSync(path.join(tmpdir(), "wb-mem-"))
-    mkdirSync(path.join(root, "skills"))
-    writeFileSync(path.join(root, "MEMORY.md"), md)
-    for (const f of ["repo.md", "w2v.md"]) writeFileSync(path.join(root, "skills", f), "x")
-    const stats = pruneMemoryFolder(root, "unassigned")
-    expect([stats.skills_kept, stats.skills_total]).toEqual([1, 2])
-    expect(readFileSync(path.join(root, "MEMORY.md"), "utf8")).not.toContain("Word2Vec")
   })
 })

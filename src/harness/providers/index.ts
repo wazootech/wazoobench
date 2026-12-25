@@ -44,4 +44,4 @@ export function makeProvider(cfg: ProviderConfig): Provider {
   return new DeepSeekProvider({ model: cfg.model, apiKey: cfg.apiKey, apiBase: cfg.apiBase })
 }
 
-export type { Provider, ToolCall, ToolResult, TokenUsage, Turn } from "./types"
+export type { Provider, ToolCall, ToolResult, ToolSpec, TokenUsage, Turn } from "./types"

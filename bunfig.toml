@@ -4,6 +4,7 @@ minimumReleaseAge = 604800
 # Bun needs exact names here, not a pattern such as "@wazootech/*".
 minimumReleaseAgeExcludes = [
   "@wazootech/sparql-engine",
+  "@wazootech/tools",
   "@wazootech/worlds-client",
   "@wazootech/worlds-sdk",
   "@wazootech/worlds-sqlite",
