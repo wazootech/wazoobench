@@ -1,0 +1,185 @@
+{
+  "size": 14000,
+  "facts": 13993,
+  "transfer": {
+    "bytes": 1711441,
+    "gzipped": 118054
+  },
+  "build": {
+    "importMs": 1318,
+    "bytes": 28715264
+  },
+  "openMs": 1.296199999999999,
+  "gitCloneMs": 287.71729999999843,
+  "sqlite": {
+    "direct-dependents": {
+      "first": 49.65,
+      "median": 9.52,
+      "p95": 11.97
+    },
+    "all-dependents": {
+      "first": 45.24,
+      "median": 43.17,
+      "p95": 53.14
+    },
+    "version-ranges": {
+      "first": 32.18,
+      "median": 19.74,
+      "p95": 32.86
+    },
+    "one-issue": {
+      "first": 0.76,
+      "median": 0.26,
+      "p95": 0.81
+    },
+    "why-this-pull": {
+      "first": 15.79,
+      "median": 13.25,
+      "p95": 23.18
+    },
+    "open-in-repo": {
+      "first": 41.15,
+      "median": 22.72,
+      "p95": 33.79
+    },
+    "open-bugs": {
+      "first": 28.86,
+      "median": 22.28,
+      "p95": 34.01
+    },
+    "open-in-dependents": {
+      "first": 46.31,
+      "median": 22.72,
+      "p95": 35.14
+    },
+    "open-per-repo": {
+      "first": 42.27,
+      "median": 17.5,
+      "p95": 28.35
+    },
+    "last-closed": {
+      "first": 71.82,
+      "median": 18.6,
+      "p95": 38.16
+    },
+    "search": {
+      "first": 2.39,
+      "median": 0.89,
+      "p95": 1.34
+    }
+  },
+  "files": {
+    "direct-dependents": {
+      "first": 35.71,
+      "median": 11.4,
+      "p95": 12.59
+    },
+    "all-dependents": {
+      "first": 180.1,
+      "median": 102.17,
+      "p95": 116.89
+    },
+    "version-ranges": {
+      "first": 11.97,
+      "median": 11.44,
+      "p95": 22.46
+    },
+    "one-issue": {
+      "first": 23.21,
+      "median": 10.52,
+      "p95": 11.69
+    },
+    "why-this-pull": {
+      "first": 24.33,
+      "median": 20.45,
+      "p95": 22.68
+    },
+    "open-in-repo": {
+      "first": 12.45,
+      "median": 10.11,
+      "p95": 11.01
+    },
+    "open-bugs": {
+      "first": 50.35,
+      "median": 29.12,
+      "p95": 33.76
+    },
+    "open-in-dependents": {
+      "first": 88.09,
+      "median": 53.5,
+      "p95": 72.96
+    },
+    "open-per-repo": {
+      "first": 38.03,
+      "median": 30.86,
+      "p95": 40.87
+    },
+    "last-closed": {
+      "first": 32.73,
+      "median": 29.68,
+      "p95": 32.29
+    },
+    "search": {
+      "first": 31.86,
+      "median": 29.91,
+      "p95": 31.36
+    }
+  },
+  "api": {
+    "direct-dependents": {
+      "first": 10.42,
+      "median": 9.16,
+      "p95": 10.58
+    },
+    "all-dependents": {
+      "first": 16.58,
+      "median": 15.69,
+      "p95": 16.96
+    },
+    "version-ranges": {
+      "first": 15.84,
+      "median": 14.79,
+      "p95": 44.04
+    },
+    "one-issue": {
+      "first": 7.11,
+      "median": 9.06,
+      "p95": 9.51
+    },
+    "why-this-pull": {
+      "first": 19.82,
+      "median": 21.15,
+      "p95": 94.26
+    },
+    "open-in-repo": {
+      "first": 23.72,
+      "median": 23.18,
+      "p95": 33.14
+    },
+    "open-bugs": {
+      "first": 61.62,
+      "median": 26.55,
+      "p95": 35.46
+    },
+    "open-in-dependents": {
+      "first": 34.01,
+      "median": 23.1,
+      "p95": 92.95
+    },
+    "open-per-repo": {
+      "first": 43.14,
+      "median": 21.32,
+      "p95": 22.29
+    },
+    "last-closed": {
+      "first": 32.53,
+      "median": 26.4,
+      "p95": 65.32
+    },
+    "search": {
+      "first": 9.62,
+      "median": 10.36,
+      "p95": 26.35
+    }
+  }
+}

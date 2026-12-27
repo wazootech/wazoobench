@@ -1,0 +1,50 @@
+{
+  "samples": 21,
+  "share": {
+    "1 hour": {
+      "differing": 0.22380952380952382,
+      "perQuery": {
+        "direct-dependents": 0,
+        "all-dependents": 0,
+        "version-ranges": 0,
+        "one-issue": 0,
+        "why-this-pull": 0,
+        "open-in-repo": 4,
+        "open-bugs": 2,
+        "open-in-dependents": 8,
+        "open-per-repo": 19,
+        "last-closed": 14
+      }
+    },
+    "1 day": {
+      "differing": 0.5142857142857142,
+      "perQuery": {
+        "direct-dependents": 3,
+        "all-dependents": 3,
+        "version-ranges": 11,
+        "one-issue": 1,
+        "why-this-pull": 1,
+        "open-in-repo": 19,
+        "open-bugs": 7,
+        "open-in-dependents": 21,
+        "open-per-repo": 21,
+        "last-closed": 21
+      }
+    },
+    "1 week": {
+      "differing": 0.7619047619047619,
+      "perQuery": {
+        "direct-dependents": 18,
+        "all-dependents": 18,
+        "version-ranges": 21,
+        "one-issue": 1,
+        "why-this-pull": 1,
+        "open-in-repo": 21,
+        "open-bugs": 17,
+        "open-in-dependents": 21,
+        "open-per-repo": 21,
+        "last-closed": 21
+      }
+    }
+  }
+}

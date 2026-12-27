@@ -1,0 +1,128 @@
+{
+  "size": 45000,
+  "facts": 44994,
+  "transfer": {
+    "bytes": 5544234,
+    "gzipped": 402130
+  },
+  "build": {
+    "importMs": 4852,
+    "bytes": 71079952
+  },
+  "openMs": 1.6415999999999258,
+  "gitCloneMs": 389.0178999999989,
+  "sqlite": {
+    "direct-dependents": {
+      "first": 79.01,
+      "median": 30.31,
+      "p95": 40.84
+    },
+    "all-dependents": {
+      "first": 177.83,
+      "median": 155.02,
+      "p95": 214.41
+    },
+    "version-ranges": {
+      "first": 85.39,
+      "median": 63.26,
+      "p95": 135.05
+    },
+    "one-issue": {
+      "first": 1.21,
+      "median": 0.3,
+      "p95": 1.04
+    },
+    "why-this-pull": {
+      "first": 131.21,
+      "median": 99.96,
+      "p95": 149.26
+    },
+    "open-in-repo": {
+      "first": 174.86,
+      "median": 136.76,
+      "p95": 181.09
+    },
+    "open-bugs": {
+      "first": 151.6,
+      "median": 138.38,
+      "p95": 177.09
+    },
+    "open-in-dependents": {
+      "first": 150.59,
+      "median": 132.77,
+      "p95": 256.32
+    },
+    "open-per-repo": {
+      "first": 129.35,
+      "median": 115.97,
+      "p95": 263.31
+    },
+    "last-closed": {
+      "first": 152.62,
+      "median": 134.5,
+      "p95": 160.01
+    },
+    "search": {
+      "first": 3.82,
+      "median": 1.83,
+      "p95": 4.36
+    }
+  },
+  "files": {
+    "direct-dependents": {
+      "first": 25.18,
+      "median": 11.78,
+      "p95": 12.91
+    },
+    "all-dependents": {
+      "first": 137.74,
+      "median": 103.18,
+      "p95": 104.37
+    },
+    "version-ranges": {
+      "first": 12.94,
+      "median": 11.19,
+      "p95": 11.84
+    },
+    "one-issue": {
+      "first": 13.5,
+      "median": 10.54,
+      "p95": 11.11
+    },
+    "why-this-pull": {
+      "first": 31.56,
+      "median": 21.1,
+      "p95": 22.36
+    },
+    "open-in-repo": {
+      "first": 12.93,
+      "median": 10.43,
+      "p95": 20.85
+    },
+    "open-bugs": {
+      "first": 42.58,
+      "median": 30.59,
+      "p95": 31.83
+    },
+    "open-in-dependents": {
+      "first": 106.7,
+      "median": 55.02,
+      "p95": 86.34
+    },
+    "open-per-repo": {
+      "first": 31.85,
+      "median": 29.59,
+      "p95": 39.83
+    },
+    "last-closed": {
+      "first": 47.06,
+      "median": 27.32,
+      "p95": 44.69
+    },
+    "search": {
+      "first": 43.99,
+      "median": 30.09,
+      "p95": 33.77
+    }
+  }
+}
