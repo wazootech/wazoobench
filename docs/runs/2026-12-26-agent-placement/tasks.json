@@ -1,0 +1,326 @@
+{
+  "frozenAt": "2026-12-27T06:13:47Z",
+  "facts": 13997,
+  "sha256": "cac3ae6a2b92a333dafbaa80cc031de96655dee69aa70d3e529876a0e871b6a2",
+  "passMark": {
+    "correct": "A run is correct when its last JSON block has exactly the expected rows. Order doesn't matter, and the text isn't graded.",
+    "pilot": "Each task once with the hosted-style world. If waiting for the world takes less than 10% of the total time in all five tasks, a copy can't reach the pass mark: stop.",
+    "comparison": "Pass: the median over the 5 tasks of the time saved is at least 10%, and the local runs have no more wrong results. A task's time is the median of its 3 runs."
+  },
+  "tasks": [
+    {
+      "name": "rollout",
+      "prompt": "You are a coding agent working on the public repositories of the GitHub organization wazootech.\nYou have no checkouts and no internet here. A \"world\" (an RDF graph) holds the facts, and the command `world` asks it:\n\n  world sparql 'SELECT ...'     the rows as tab-separated text, at most 1,000 (it also reads the query from stdin)\n  world search 'some words'     keyword search\n\nPrefix: PREFIX p: <urn:placement:>\n- Packages, one for each package.json: <https://www.npmjs.com/package/NAME> a p:Package ; p:name ; p:repo ; p:version ; p:dependsOn (another package).\n  Each dependency, runtime or development, also has an edge with its version range: ?edge p:from ?package ; p:to ?dependency ; p:range ?range.\n  A package without a p:Package type is an outside package.\n- Issues and pull requests: <https://github.com/wazootech/REPO/issues/NUMBER> a p:Issue or p:Pull ; p:title ; p:repo ; p:author ; p:state (\"open\" or \"closed\") ; p:created ; p:closed (xsd:dateTime) ; p:label ; p:references (issues and pull requests its text names; a target without a p:title isn't in the world).\n  Pull requests use /issues/ in their address too.\n- Repositories: <https://github.com/wazootech/REPO>.\n\nGet every fact from the world. In your answer, write issues and pull requests as REPO#NUMBER and repositories by name only.\n\nTask: we want to release a breaking change in @wazootech/sparql-engine. Find every package in the world that depends on it, directly or through other packages, including development dependencies. Write a rollout plan of at most 200 words that says in which order to update the repositories and why.\n\nFinish with the short text asked for, then one ```json block: an array with one object for each row, shaped like {\"package\": \"NAME\", \"repo\": \"REPO\", \"range\": \"its declared range for @wazootech/sparql-engine, or \\\"indirect\\\" if it has none\"}. Lists can be in any order, and are [] when empty.",
+      "expected": [
+        {
+          "package": "@wazootech/docs-agents",
+          "repo": "docs.wazoo.dev",
+          "range": "0.5.19"
+        },
+        {
+          "package": "kgc-demo",
+          "repo": "kgc-demo",
+          "range": "indirect"
+        },
+        {
+          "package": "@wazootech/memsdk-worlds",
+          "repo": "memsdk",
+          "range": "0.5.19"
+        },
+        {
+          "package": "@wazootech/reasoner",
+          "repo": "reasoner",
+          "range": "^0.5.19"
+        },
+        {
+          "package": "wazoobench",
+          "repo": "wazoobench",
+          "range": "indirect"
+        },
+        {
+          "package": "@wazootech/wiki",
+          "repo": "wiki",
+          "range": "^0.5.19"
+        },
+        {
+          "package": "wiki-templates",
+          "repo": "wiki-templates",
+          "range": "indirect"
+        },
+        {
+          "package": "wiki-site",
+          "repo": "wiki-templates",
+          "range": "indirect"
+        },
+        {
+          "package": "worlds-api",
+          "repo": "worlds-api",
+          "range": "0.5.19"
+        },
+        {
+          "package": "worlds-kit-demo",
+          "repo": "worlds-kit",
+          "range": "indirect"
+        },
+        {
+          "package": "@wazootech/worlds-kit",
+          "repo": "worlds-kit",
+          "range": "0.5.20"
+        },
+        {
+          "package": "@wazootech/worlds-cloudflare",
+          "repo": "worlds-sdk-ts",
+          "range": "^0.5.19"
+        },
+        {
+          "package": "@wazootech/worlds-sdk",
+          "repo": "worlds-sdk-ts",
+          "range": "^0.5.19"
+        },
+        {
+          "package": "@wazootech/worlds-sqlite",
+          "repo": "worlds-sdk-ts",
+          "range": "^0.5.19"
+        },
+        {
+          "package": "@wazootech/tools",
+          "repo": "worlds-sdk-ts",
+          "range": "^0.5.19"
+        }
+      ]
+    },
+    {
+      "name": "typescript",
+      "prompt": "You are a coding agent working on the public repositories of the GitHub organization wazootech.\nYou have no checkouts and no internet here. A \"world\" (an RDF graph) holds the facts, and the command `world` asks it:\n\n  world sparql 'SELECT ...'     the rows as tab-separated text, at most 1,000 (it also reads the query from stdin)\n  world search 'some words'     keyword search\n\nPrefix: PREFIX p: <urn:placement:>\n- Packages, one for each package.json: <https://www.npmjs.com/package/NAME> a p:Package ; p:name ; p:repo ; p:version ; p:dependsOn (another package).\n  Each dependency, runtime or development, also has an edge with its version range: ?edge p:from ?package ; p:to ?dependency ; p:range ?range.\n  A package without a p:Package type is an outside package.\n- Issues and pull requests: <https://github.com/wazootech/REPO/issues/NUMBER> a p:Issue or p:Pull ; p:title ; p:repo ; p:author ; p:state (\"open\" or \"closed\") ; p:created ; p:closed (xsd:dateTime) ; p:label ; p:references (issues and pull requests its text names; a target without a p:title isn't in the world).\n  Pull requests use /issues/ in their address too.\n- Repositories: <https://github.com/wazootech/REPO>.\n\nGet every fact from the world. In your answer, write issues and pull requests as REPO#NUMBER and repositories by name only.\n\nTask: we are moving every package to TypeScript 7.1.2. Find each package whose declared range for typescript doesn't allow 7.1.2 (npm's rules). For each, list the open pull requests in its repository, because the change may conflict with them. Write the text of a tracking issue of at most 200 words that says where to start.\n\nFinish with the short text asked for, then one ```json block: an array with one object for each row, shaped like {\"package\": \"NAME\", \"repo\": \"REPO\", \"range\": \"RANGE\", \"openPulls\": [\"REPO#NUMBER\"]}. Lists can be in any order, and are [] when empty.",
+      "expected": [
+        {
+          "package": "@wazootech/docs-agents",
+          "repo": "docs.wazoo.dev",
+          "range": "7.0.2",
+          "openPulls": [
+            "docs.wazoo.dev#348",
+            "docs.wazoo.dev#347",
+            "docs.wazoo.dev#336",
+            "docs.wazoo.dev#325",
+            "docs.wazoo.dev#322",
+            "docs.wazoo.dev#321",
+            "docs.wazoo.dev#298"
+          ]
+        },
+        {
+          "package": "@wazootech/sparql-engine",
+          "repo": "sparql-engine",
+          "range": "5.9.3",
+          "openPulls": [
+            "sparql-engine#444"
+          ]
+        },
+        {
+          "package": "@wazootech/client",
+          "repo": "wazoo-api",
+          "range": "^5.9.2",
+          "openPulls": [
+            "wazoo-api#284",
+            "wazoo-api#282",
+            "wazoo-api#281",
+            "wazoo-api#280",
+            "wazoo-api#227",
+            "wazoo-api#224"
+          ]
+        },
+        {
+          "package": "wazoo-api",
+          "repo": "wazoo-api",
+          "range": "^5.9.2",
+          "openPulls": [
+            "wazoo-api#284",
+            "wazoo-api#282",
+            "wazoo-api#281",
+            "wazoo-api#280",
+            "wazoo-api#227",
+            "wazoo-api#224"
+          ]
+        },
+        {
+          "package": "wazoo-console",
+          "repo": "wazoo-console",
+          "range": "^5.9.3",
+          "openPulls": [
+            "wazoo-console#250"
+          ]
+        },
+        {
+          "package": "wazoobench",
+          "repo": "wazoobench",
+          "range": "^5.9.3",
+          "openPulls": []
+        },
+        {
+          "package": "@wazootech/wiki",
+          "repo": "wiki",
+          "range": "5.9.3",
+          "openPulls": [
+            "wiki#522"
+          ]
+        },
+        {
+          "package": "@wazootech/worlds-client",
+          "repo": "worlds-api",
+          "range": "^5.9.2",
+          "openPulls": [
+            "worlds-api#412",
+            "worlds-api#411",
+            "worlds-api#410",
+            "worlds-api#406",
+            "worlds-api#388"
+          ]
+        },
+        {
+          "package": "worlds-api",
+          "repo": "worlds-api",
+          "range": "^5.9.2",
+          "openPulls": [
+            "worlds-api#412",
+            "worlds-api#411",
+            "worlds-api#410",
+            "worlds-api#406",
+            "worlds-api#388"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bugs",
+      "prompt": "You are a coding agent working on the public repositories of the GitHub organization wazootech.\nYou have no checkouts and no internet here. A \"world\" (an RDF graph) holds the facts, and the command `world` asks it:\n\n  world sparql 'SELECT ...'     the rows as tab-separated text, at most 1,000 (it also reads the query from stdin)\n  world search 'some words'     keyword search\n\nPrefix: PREFIX p: <urn:placement:>\n- Packages, one for each package.json: <https://www.npmjs.com/package/NAME> a p:Package ; p:name ; p:repo ; p:version ; p:dependsOn (another package).\n  Each dependency, runtime or development, also has an edge with its version range: ?edge p:from ?package ; p:to ?dependency ; p:range ?range.\n  A package without a p:Package type is an outside package.\n- Issues and pull requests: <https://github.com/wazootech/REPO/issues/NUMBER> a p:Issue or p:Pull ; p:title ; p:repo ; p:author ; p:state (\"open\" or \"closed\") ; p:created ; p:closed (xsd:dateTime) ; p:label ; p:references (issues and pull requests its text names; a target without a p:title isn't in the world).\n  Pull requests use /issues/ in their address too.\n- Repositories: <https://github.com/wazootech/REPO>.\n\nGet every fact from the world. In your answer, write issues and pull requests as REPO#NUMBER and repositories by name only.\n\nTask: triage the open issues (not pull requests) labelled \"bug\" in all repositories. For each, list every other issue or pull request that references it, open or closed, so that we can see which ones somebody has already worked on. Write a triage note of at most 200 words that says which three to take first and why.\n\nFinish with the short text asked for, then one ```json block: an array with one object for each row, shaped like {\"issue\": \"REPO#NUMBER\", \"mentionedBy\": [\"REPO#NUMBER\"]}. Lists can be in any order, and are [] when empty.",
+      "expected": [
+        {
+          "issue": "sparql-engine#430",
+          "mentionedBy": []
+        },
+        {
+          "issue": "sparql-engine#429",
+          "mentionedBy": []
+        },
+        {
+          "issue": "wazoobench#55",
+          "mentionedBy": []
+        },
+        {
+          "issue": "wiki#527",
+          "mentionedBy": []
+        },
+        {
+          "issue": "wiki#526",
+          "mentionedBy": []
+        },
+        {
+          "issue": "sparql-engine#428",
+          "mentionedBy": [
+            "sparql-engine#434"
+          ]
+        },
+        {
+          "issue": "sparql-engine#427",
+          "mentionedBy": []
+        },
+        {
+          "issue": "sparql-engine#426",
+          "mentionedBy": []
+        },
+        {
+          "issue": "sparql-engine#425",
+          "mentionedBy": []
+        },
+        {
+          "issue": "sparql-engine#424",
+          "mentionedBy": [
+            "sparql-engine#433",
+            "sparql-engine#416"
+          ]
+        },
+        {
+          "issue": "sparql-engine#419",
+          "mentionedBy": []
+        },
+        {
+          "issue": "sparql-engine#418",
+          "mentionedBy": []
+        }
+      ]
+    },
+    {
+      "name": "context",
+      "prompt": "You are a coding agent working on the public repositories of the GitHub organization wazootech.\nYou have no checkouts and no internet here. A \"world\" (an RDF graph) holds the facts, and the command `world` asks it:\n\n  world sparql 'SELECT ...'     the rows as tab-separated text, at most 1,000 (it also reads the query from stdin)\n  world search 'some words'     keyword search\n\nPrefix: PREFIX p: <urn:placement:>\n- Packages, one for each package.json: <https://www.npmjs.com/package/NAME> a p:Package ; p:name ; p:repo ; p:version ; p:dependsOn (another package).\n  Each dependency, runtime or development, also has an edge with its version range: ?edge p:from ?package ; p:to ?dependency ; p:range ?range.\n  A package without a p:Package type is an outside package.\n- Issues and pull requests: <https://github.com/wazootech/REPO/issues/NUMBER> a p:Issue or p:Pull ; p:title ; p:repo ; p:author ; p:state (\"open\" or \"closed\") ; p:created ; p:closed (xsd:dateTime) ; p:label ; p:references (issues and pull requests its text names; a target without a p:title isn't in the world).\n  Pull requests use /issues/ in their address too.\n- Repositories: <https://github.com/wazootech/REPO>.\n\nGet every fact from the world. In your answer, write issues and pull requests as REPO#NUMBER and repositories by name only.\n\nTask: you are about to start on wazoo-cli#73. Collect its context: every issue and pull request in the world that is at most two references away from it, following references in both directions. Leave out wazoo-cli#73 itself and anything without a title in the world. Write a briefing of at most 200 words that says what is done, what is open and what to do first.\n\nFinish with the short text asked for, then one ```json block: an array with one object for each row, shaped like {\"item\": \"REPO#NUMBER\", \"kind\": \"issue\" or \"pull\", \"state\": \"open\" or \"closed\"}. Lists can be in any order, and are [] when empty.",
+      "expected": [
+        {
+          "item": "worlds-api#416",
+          "kind": "issue",
+          "state": "open"
+        },
+        {
+          "item": "worlds-api#398",
+          "kind": "issue",
+          "state": "open"
+        },
+        {
+          "item": "wazoobench#59",
+          "kind": "issue",
+          "state": "open"
+        },
+        {
+          "item": "wazoo-cli#63",
+          "kind": "issue",
+          "state": "closed"
+        },
+        {
+          "item": "worlds-sdk-ts#512",
+          "kind": "issue",
+          "state": "open"
+        },
+        {
+          "item": "wazoo-cli#64",
+          "kind": "pull",
+          "state": "closed"
+        }
+      ]
+    },
+    {
+      "name": "notes",
+      "prompt": "You are a coding agent working on the public repositories of the GitHub organization wazootech.\nYou have no checkouts and no internet here. A \"world\" (an RDF graph) holds the facts, and the command `world` asks it:\n\n  world sparql 'SELECT ...'     the rows as tab-separated text, at most 1,000 (it also reads the query from stdin)\n  world search 'some words'     keyword search\n\nPrefix: PREFIX p: <urn:placement:>\n- Packages, one for each package.json: <https://www.npmjs.com/package/NAME> a p:Package ; p:name ; p:repo ; p:version ; p:dependsOn (another package).\n  Each dependency, runtime or development, also has an edge with its version range: ?edge p:from ?package ; p:to ?dependency ; p:range ?range.\n  A package without a p:Package type is an outside package.\n- Issues and pull requests: <https://github.com/wazootech/REPO/issues/NUMBER> a p:Issue or p:Pull ; p:title ; p:repo ; p:author ; p:state (\"open\" or \"closed\") ; p:created ; p:closed (xsd:dateTime) ; p:label ; p:references (issues and pull requests its text names; a target without a p:title isn't in the world).\n  Pull requests use /issues/ in their address too.\n- Repositories: <https://github.com/wazootech/REPO>.\n\nGet every fact from the world. In your answer, write issues and pull requests as REPO#NUMBER and repositories by name only.\n\nTask: write the release notes for wazoo-console and the @wazootech packages it depends on, directly or through other @wazootech packages. Take the repositories those packages live in, wazoo-console's included. For each repository, count the pull requests closed at or after 2026-12-24T00:00:00Z, and list the issues (not pull requests) that those pull requests reference and that are still open, in any repository. Write the notes in at most 250 words, grouped by repository, from the titles.\n\nFinish with the short text asked for, then one ```json block: an array with one object for each row, shaped like {\"repo\": \"REPO\", \"closedPulls\": 0, \"openIssues\": [\"REPO#NUMBER\"]}. Lists can be in any order, and are [] when empty.",
+      "expected": [
+        {
+          "repo": "wazoo-api",
+          "closedPulls": 15,
+          "openIssues": [
+            "workspace#134",
+            "worlds-api#391",
+            "worlds-api#336"
+          ]
+        },
+        {
+          "repo": "wazoo-cli",
+          "closedPulls": 5,
+          "openIssues": []
+        },
+        {
+          "repo": "wazoo-console",
+          "closedPulls": 11,
+          "openIssues": [
+            "wazoo-console#216"
+          ]
+        },
+        {
+          "repo": "worlds-api",
+          "closedPulls": 16,
+          "openIssues": [
+            "worlds-api#403",
+            "worlds-api#404",
+            "workspace#134",
+            "sparql-engine#432",
+            "worlds-api#391"
+          ]
+        }
+      ]
+    }
+  ]
+}
