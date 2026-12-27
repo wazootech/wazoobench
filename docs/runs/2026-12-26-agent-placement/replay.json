@@ -1,0 +1,758 @@
+{
+  "rounds": 3,
+  "exportMs": 249,
+  "importMs": 1245,
+  "tasks": {
+    "bugs": [
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 1500,
+          "ok": true
+        },
+        "server": {
+          "ms": 81,
+          "ok": true
+        },
+        "copy": {
+          "ms": 349,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 265,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 635,
+          "ok": true
+        },
+        "server": {
+          "ms": 161,
+          "ok": true
+        },
+        "copy": {
+          "ms": 397,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 310,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 1011,
+          "ok": true
+        },
+        "server": {
+          "ms": 204,
+          "ok": true
+        },
+        "copy": {
+          "ms": 473,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 288,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 216,
+          "ok": true
+        },
+        "server": {
+          "ms": 36,
+          "ok": true
+        },
+        "copy": {
+          "ms": 214,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 173,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 484,
+          "ok": true
+        },
+        "server": {
+          "ms": 127,
+          "ok": true
+        },
+        "copy": {
+          "ms": 349,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 327,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 227,
+          "ok": true
+        },
+        "server": {
+          "ms": 32,
+          "ok": true
+        },
+        "copy": {
+          "ms": 269,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 222,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 562,
+          "ok": true
+        },
+        "server": {
+          "ms": 292,
+          "ok": true
+        },
+        "copy": {
+          "ms": 500,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 240,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 811,
+          "ok": false
+        },
+        "server": {
+          "ms": 193,
+          "ok": false
+        },
+        "copy": {
+          "ms": 635,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 456,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 538,
+          "ok": true
+        },
+        "server": {
+          "ms": 133,
+          "ok": true
+        },
+        "copy": {
+          "ms": 305,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 247,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 457,
+          "ok": true
+        },
+        "server": {
+          "ms": 119,
+          "ok": true
+        },
+        "copy": {
+          "ms": 404,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 276,
+          "ok": true
+        }
+      },
+      {
+        "command": "search",
+        "pilot": {
+          "ms": 246,
+          "ok": true
+        },
+        "server": {
+          "ms": 14,
+          "ok": true
+        },
+        "copy": {
+          "ms": 150,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 124,
+          "ok": true
+        }
+      }
+    ],
+    "context": [
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 5180,
+          "ok": false
+        },
+        "server": {
+          "ms": 5352,
+          "ok": false
+        },
+        "copy": {
+          "ms": 30171,
+          "ok": false
+        },
+        "tuned": {
+          "ms": 2284,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 237,
+          "ok": true
+        },
+        "server": {
+          "ms": 50,
+          "ok": true
+        },
+        "copy": {
+          "ms": 236,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 174,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 435,
+          "ok": true
+        },
+        "server": {
+          "ms": 131,
+          "ok": true
+        },
+        "copy": {
+          "ms": 333,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 267,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 238,
+          "ok": true
+        },
+        "server": {
+          "ms": 52,
+          "ok": true
+        },
+        "copy": {
+          "ms": 218,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 189,
+          "ok": true
+        }
+      }
+    ],
+    "notes": [
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 359,
+          "ok": true
+        },
+        "server": {
+          "ms": 60,
+          "ok": true
+        },
+        "copy": {
+          "ms": 298,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 206,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 235,
+          "ok": true
+        },
+        "server": {
+          "ms": 30,
+          "ok": true
+        },
+        "copy": {
+          "ms": 209,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 169,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 493,
+          "ok": true
+        },
+        "server": {
+          "ms": 147,
+          "ok": true
+        },
+        "copy": {
+          "ms": 409,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 271,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 273,
+          "ok": true
+        },
+        "server": {
+          "ms": 46,
+          "ok": true
+        },
+        "copy": {
+          "ms": 232,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 187,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 384,
+          "ok": true
+        },
+        "server": {
+          "ms": 94,
+          "ok": true
+        },
+        "copy": {
+          "ms": 315,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 253,
+          "ok": true
+        }
+      }
+    ],
+    "rollout": [
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 5198,
+          "ok": false
+        },
+        "server": {
+          "ms": 5464,
+          "ok": false
+        },
+        "copy": {
+          "ms": 21126,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 20936,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 527,
+          "ok": true
+        },
+        "server": {
+          "ms": 55,
+          "ok": true
+        },
+        "copy": {
+          "ms": 214,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 175,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 296,
+          "ok": true
+        },
+        "server": {
+          "ms": 43,
+          "ok": true
+        },
+        "copy": {
+          "ms": 221,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 179,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 233,
+          "ok": true
+        },
+        "server": {
+          "ms": 21,
+          "ok": true
+        },
+        "copy": {
+          "ms": 204,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 151,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 186,
+          "ok": true
+        },
+        "server": {
+          "ms": 19,
+          "ok": true
+        },
+        "copy": {
+          "ms": 204,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 153,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 208,
+          "ok": true
+        },
+        "server": {
+          "ms": 41,
+          "ok": true
+        },
+        "copy": {
+          "ms": 244,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 162,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 180,
+          "ok": true
+        },
+        "server": {
+          "ms": 25,
+          "ok": true
+        },
+        "copy": {
+          "ms": 209,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 140,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 328,
+          "ok": true
+        },
+        "server": {
+          "ms": 74,
+          "ok": true
+        },
+        "copy": {
+          "ms": 282,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 193,
+          "ok": true
+        }
+      },
+      {
+        "command": "search",
+        "pilot": {
+          "ms": 206,
+          "ok": true
+        },
+        "server": {
+          "ms": 12,
+          "ok": true
+        },
+        "copy": {
+          "ms": 177,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 117,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 389,
+          "ok": true
+        },
+        "server": {
+          "ms": 156,
+          "ok": true
+        },
+        "copy": {
+          "ms": 400,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 239,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 352,
+          "ok": true
+        },
+        "server": {
+          "ms": 77,
+          "ok": true
+        },
+        "copy": {
+          "ms": 250,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 197,
+          "ok": true
+        }
+      }
+    ],
+    "typescript": [
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 270,
+          "ok": true
+        },
+        "server": {
+          "ms": 48,
+          "ok": true
+        },
+        "copy": {
+          "ms": 258,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 193,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 626,
+          "ok": true
+        },
+        "server": {
+          "ms": 109,
+          "ok": true
+        },
+        "copy": {
+          "ms": 307,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 238,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 216,
+          "ok": true
+        },
+        "server": {
+          "ms": 16,
+          "ok": true
+        },
+        "copy": {
+          "ms": 200,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 136,
+          "ok": true
+        }
+      },
+      {
+        "command": "search",
+        "pilot": {
+          "ms": 312,
+          "ok": true
+        },
+        "server": {
+          "ms": 12,
+          "ok": true
+        },
+        "copy": {
+          "ms": 169,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 130,
+          "ok": true
+        }
+      },
+      {
+        "command": "search",
+        "pilot": {
+          "ms": 261,
+          "ok": true
+        },
+        "server": {
+          "ms": 12,
+          "ok": true
+        },
+        "copy": {
+          "ms": 138,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 138,
+          "ok": true
+        }
+      },
+      {
+        "command": "search",
+        "pilot": {
+          "ms": 204,
+          "ok": true
+        },
+        "server": {
+          "ms": 12,
+          "ok": true
+        },
+        "copy": {
+          "ms": 146,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 133,
+          "ok": true
+        }
+      },
+      {
+        "command": "search",
+        "pilot": {
+          "ms": 173,
+          "ok": true
+        },
+        "server": {
+          "ms": 12,
+          "ok": true
+        },
+        "copy": {
+          "ms": 155,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 124,
+          "ok": true
+        }
+      },
+      {
+        "command": "sparql",
+        "pilot": {
+          "ms": 1205,
+          "ok": true
+        },
+        "server": {
+          "ms": 46,
+          "ok": true
+        },
+        "copy": {
+          "ms": 267,
+          "ok": true
+        },
+        "tuned": {
+          "ms": 153,
+          "ok": true
+        }
+      }
+    ]
+  }
+}
