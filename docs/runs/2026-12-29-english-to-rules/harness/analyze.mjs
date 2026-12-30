@@ -102,7 +102,7 @@ for (const model of MODELS) {
 }
 
 // Step C
-for (const [file, title] of [["explain.jsonl", "planted mistakes"], ["explain-validated.jsonl", "planted mistakes, judge told that input is validated"], ["explain-natural.jsonl", "wrong checks models wrote in step A"]]) {
+for (const [file, title] of [["explain.jsonl", "planted mistakes"], ["explain-validated.jsonl", "planted mistakes, judge told that input is validated"], ["explain-natural.jsonl", "wrong checks models wrote in step A"], ["explain-natural-validated.jsonl", "those wrong checks, judge told that input is validated"]]) {
   const c = load(file)
   if (!c.length) continue
   console.log(`\n## C. Back-translation, ${title} (percent, 95% interval by check)\n`)
@@ -120,6 +120,32 @@ for (const [file, title] of [["explain.jsonl", "planted mistakes"], ["explain-va
     const verdicts = l.flatMap((r) => Object.values(r.verdicts))
     return `${kind} ${pct(verdicts.filter((v) => v === "mismatch").length / verdicts.length)}% of ${verdicts.length}`
   }).join("; "))
+}
+
+// Harder set, one shared vocabulary, and the model-as-gate comparator
+for (const [file, title, keep] of [["hard-scored.jsonl", "Harder rules (10 rules, free English)", () => true],
+  ["union-scored.jsonl", "One shared vocabulary for all rules (clear rules, SPARQL)", (r) => clear.has(r.rule)]]) {
+  const rows = load(file).filter(keep)
+  if (!rows.length) continue
+  console.log(`\n## ${title} (percent, 95% interval by rule)\n`)
+  console.log("| Model | Format | Checks | Cases right | False allows | Rules fully right | Errored checks |\n| --- | --- | --- | --- | --- | --- | --- |")
+  for (const model of MODELS) for (const format of ["sparql", "shacl"]) {
+    const l = rows.filter((r) => r.model === model && r.format === format)
+    if (l.length) console.log(`| ${model} | ${format} | ${l.length} | ${cell(l, (r) => r.rule, accuracy)} | ${cell(l, (r) => r.rule, falseAllow)} | ${cell(l, (r) => r.rule, perfect)} | ${l.filter((r) => r.errors.length).length} |`)
+  }
+}
+const j = load("judge.jsonl")
+if (j.length) {
+  console.log("\n## Comparator: the model is the gate, no compiled check (percent, 95% interval by rule)\n")
+  console.log("| Model | Wording | Decisions | Right | False allows |\n| --- | --- | --- | --- | --- |")
+  const ok = (l) => l.filter((r) => r.got === r.expected).length / l.length
+  const fa = (l) => l.filter((r) => r.expected === "block" && r.got === "allow").length / l.filter((r) => r.expected === "block").length
+  for (const model of MODELS) for (const wording of ["free", "controlled"]) {
+    const l = j.filter((r) => r.model === model && r.wording === wording && clear.has(r.rule))
+    if (l.length) console.log(`| ${model} | ${wording} | ${l.length} | ${cell(l, (r) => r.rule, ok)} | ${cell(l, (r) => r.rule, fa)} |`)
+  }
+  const split = [...Map.groupBy(j.filter((r) => r.wording === "controlled"), (r) => `${r.rule}#${r.index}`)].filter(([, l]) => l.every((r) => r.got !== r.expected))
+  console.log(`\nCases every model disagreed with (controlled wording): ${split.map(([k]) => k).join(", ") || "none"}`)
 }
 
 const all = [...a, ...b]

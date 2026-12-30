@@ -2,6 +2,7 @@
 import { mkdirSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
+import { scrub } from "./scrub.mjs"
 
 export const MODELS = { haiku: "claude-haiku-5-5", sonnet: "claude-sonnet-5-6", opus: "claude-opus-5-6" }
 
@@ -25,7 +26,7 @@ export async function ask(model, system, prompt, attempt = 1) {
   try {
     const body = JSON.parse(out)
     if (body.is_error) throw new Error(String(body.result).slice(0, 200))
-    return { text: body.result, ms: Date.now() - started, outputTokens: body.usage?.output_tokens ?? 0, usd: body.total_cost_usd ?? 0 }
+    return { text: scrub(body.result), ms: Date.now() - started, outputTokens: body.usage?.output_tokens ?? 0, usd: body.total_cost_usd ?? 0 }
   } catch (error) {
     if (attempt >= 3) return { failed: String(error.message ?? error).slice(0, 200) }
     await Bun.sleep(20_000 * attempt)

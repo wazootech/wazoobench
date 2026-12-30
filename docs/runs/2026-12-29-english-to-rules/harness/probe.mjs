@@ -57,3 +57,24 @@ for (const format of ["sparql", "shacl"]) for (const model of ["haiku", "sonnet"
   }
   console.log(`| ${model} ${format} | ${n} | ${bad} (${n ? Math.round((100 * bad) / n) : 0}%) |`)
 }
+
+// The fix, checked: an input shape with at most one value per non-repeating
+// field must reject every probe and accept every hand-written case.
+let probes = 0
+let rejected = 0
+let cases = 0
+let accepted = 0
+for (const rule of rules) {
+  const single = Object.entries(rule.vocab).filter(([, v]) => !/may repeat/.test(v))
+  const shape = `@prefix sh: <http://www.w3.org/ns/shacl#> . @prefix ex: <https://example.org/gate#> .
+ex:Input a sh:NodeShape ; sh:targetClass ex:Action ; sh:property ${single.map(([k]) => `[ sh:path ex:${k} ; sh:maxCount 1 ]`).join(" , ")} .`
+  for (const facts of probesOf(rule)) {
+    probes++
+    if ((await run("shacl", shape, quadsOf(facts, rule.vocab))) === "block") rejected++
+  }
+  for (const [, overrides] of rule.cases) {
+    cases++
+    if ((await run("shacl", shape, quadsOf(factsOf(rule, overrides), rule.vocab))) === "allow") accepted++
+  }
+}
+console.log(`\nInput shape (one value per field): rejects ${rejected}/${probes} probes, accepts ${accepted}/${cases} hand-written cases.`)
