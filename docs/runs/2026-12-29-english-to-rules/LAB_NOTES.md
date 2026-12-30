@@ -165,3 +165,11 @@ Times are local (PST). Written as the run went.
   297 of 297 hand-written cases accepted.
 - Results in `FINDINGS.md`, tables in `results/tables.md`. Unscored raw files
   that have scored copies are not kept.
+
+### 03:52 Secret scan on the pull request
+
+- **Hurdle:** `secret-scan` failed with one `generic-api-key` finding in
+  `results/endtoend.jsonl`. **Cause:** a false positive: a generated field
+  description ending "access_request", followed by the next field name. Ran the
+  workflow's gitleaks version locally to see the line. **Resolution:** one
+  exact-fingerprint line in `.gitleaksignore`.
