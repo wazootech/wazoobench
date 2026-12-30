@@ -15,7 +15,8 @@ function literal(value, description) {
     const type = /^decimal/.test(description ?? "") || !Number.isInteger(value) ? "decimal" : "integer"
     return f.literal(String(value), f.namedNode(XSD + type))
   }
-  if (/^date /.test(description ?? "")) return f.literal(value, f.namedNode(XSD + "date"))
+  if (/^dateTime\b/.test(description ?? "")) return f.literal(value, f.namedNode(XSD + "dateTime"))
+  if (/^date\b/.test(description ?? "")) return f.literal(value, f.namedNode(XSD + "date"))
   return f.literal(String(value))
 }
 

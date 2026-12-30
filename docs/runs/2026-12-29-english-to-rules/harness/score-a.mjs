@@ -1,10 +1,12 @@
 // Runs every generated check over its rule's hidden cases.
 //   bun score-a.mjs <checks.jsonl> <scored.jsonl>
 import { readFileSync, writeFileSync } from "node:fs"
-import { factsOf, rules } from "../cases/rules.mjs"
+import { factsOf, rules as base } from "../cases/rules.mjs"
+import { rules as hard } from "../cases/hard.mjs"
 import { excluded } from "../cases/excluded.mjs"
 import { quadsOf, run } from "./gate.mjs"
 
+const rules = [...base, ...hard]
 const [input, output] = process.argv.slice(2)
 const rows = readFileSync(input, "utf8").trim().split("\n").map((l) => JSON.parse(l))
 for (const row of rows) {

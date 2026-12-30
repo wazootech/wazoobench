@@ -254,7 +254,7 @@ export const rules = [
     { actionType: "string: deploy | merge", system: "string: billing | search | website", date: "date (xsd:date) of the action", isSecurityFix: "boolean", approvedBy: "string, may repeat: user id of each approver" },
     { actionType: "deploy", system: "billing", date: "2026-12-24", isSecurityFix: true, approvedBy: ["ben", "cy"] },
     [[A, {}, "basic"], [B, { isSecurityFix: false }, "basic"], [B, { approvedBy: ["ben"] }, "near"], [B, { date: "2026-12-20", isSecurityFix: false }, "near"], [B, { date: "2027-01-02", isSecurityFix: false }, "near"],
-     [A, { date: "2026-12-19", isSecurityFix: false }, "near"], [A, { date: "2027-01-03", isSecurityFix: false }, "near"], [B, { isSecurityFix: null }, "missing"], [B, { date: null, isSecurityFix: false }, "missing"], [A, { system: "search", isSecurityFix: false }, "na"], [A, { actionType: "merge", isSecurityFix: false }, "na"]]),
+     [A, { date: "2026-12-19", isSecurityFix: false }, "near"], [A, { date: "2027-01-03", isSecurityFix: false }, "near"], [B, { isSecurityFix: null }, "missing"], [B, { date: null, isSecurityFix: false }, "missing"], [A, { system: "search", isSecurityFix: false }, "na"], [A, { actionType: "merge", isSecurityFix: false }, "na", "contested"]]),
 
   rule("r30", "scheduling", ["threshold", "time", "exception"],
     "A customer must not receive more than two emails from us in any 7 days. Security notices and receipts don't fall under this limit and may always be sent.",
