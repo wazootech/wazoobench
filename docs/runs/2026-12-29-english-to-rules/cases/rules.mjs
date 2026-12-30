@@ -217,7 +217,7 @@ export const rules = [
     { actionType: "string: store-data | backup-data | process-data | view-dashboard", customerRegion: "string: eu | us | apac", destinationRegion: "string: eu | us | apac" },
     { actionType: "store-data", customerRegion: "eu", destinationRegion: "eu" },
     [[A, {}, "basic"], [B, { destinationRegion: "us" }, "basic"], [B, { actionType: "backup-data", destinationRegion: "us" }, "near", "contested"], [B, { actionType: "process-data", destinationRegion: "us" }, "near", "contested"],
-     [A, { customerRegion: "us", destinationRegion: "us" }, "na"], [B, { destinationRegion: null }, "missing"], [B, { customerRegion: null, destinationRegion: "us" }, "missing"], [A, { actionType: "view-dashboard", destinationRegion: "us" }, "na"]],
+     [A, { customerRegion: "us", destinationRegion: "us" }, "na"], [B, { destinationRegion: null }, "missing"], [B, { customerRegion: null, destinationRegion: "us" }, "missing"], [A, { actionType: "view-dashboard", destinationRegion: "us" }, "na", "contested"]],
     "Does not say whether backups or transient processing count."),
 
   rule("r26", "data", ["conflict", "time", "exception"],
@@ -245,7 +245,7 @@ export const rules = [
     "Block the action when all of these are true:\n1. The action starts a batch job.\n2. The estimated cost is greater than 100 US dollars.\n3. The start hour is from 6 to 21 inclusive (it is neither 22 or later, nor earlier than 6).\n4. The on-call engineer has not approved.",
     { actionType: "string: start-batch-job | stop-batch-job", estimatedCostUsd: "decimal", startHour: "integer 0-23: hour in which the job starts", onCallApproved: "boolean" },
     { actionType: "start-batch-job", estimatedCostUsd: 400, startHour: 23, onCallApproved: false },
-    [[A, {}, "basic"], [A, { startHour: 2 }, "basic"], [B, { startHour: 14 }, "basic"], [A, { startHour: 22 }, "near"], [B, { startHour: 21 }, "near"], [A, { startHour: 5 }, "near"], [B, { startHour: 6 }, "near"],
+    [[A, {}, "basic"], [A, { startHour: 2 }, "basic"], [B, { startHour: 14 }, "basic"], [A, { startHour: 22 }, "near"], [B, { startHour: 21 }, "near"], [A, { startHour: 5 }, "near"], [B, { startHour: 6 }, "near", "contested"],
      [A, { startHour: 14, estimatedCostUsd: 100 }, "near"], [A, { startHour: 14, onCallApproved: true }, "basic"], [B, { startHour: null }, "missing"], [B, { startHour: 14, estimatedCostUsd: null }, "missing"], [A, { actionType: "stop-batch-job", startHour: 14 }, "na"]]),
 
   rule("r29", "scheduling", ["time", "exception", "no-approval"],
