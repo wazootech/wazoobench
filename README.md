@@ -25,7 +25,7 @@ provenance (trajId on every claim) makes "never saw the held-out data"
 machine-verifiable rather than promised.
 
 Tasks carry a dependency tag from Letta's taxonomy — task / user / environment
-memory — so results decompose into *which kind* of memory produces lift, not
+memory — so results decompose into _which kind_ of memory produces lift, not
 just how much.
 
 ## Why this exists
@@ -86,7 +86,7 @@ per-task turns, tokens and memory queries).
 ### How the agent gets memory
 
 The memory arm measures the memory we ship. Its agent gets `searchWorld` and
-`executeSparql` from [`@wazootech/tools`](https://www.npmjs.com/package/@wazootech/tools)
+`executeSparql` from [`@wazootech/tools`](https://npmx.dev/package/@wazootech/tools)
 over a world of facts from training runs only. The control arm gets neither. A
 run stops before any paid call if the world holds facts from its own task.
 
